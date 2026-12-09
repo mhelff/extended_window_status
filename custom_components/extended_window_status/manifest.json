@@ -1,7 +1,7 @@
 {
     "domain": "extended_window_status",
     "name": "Extended window status",
-    "version": "0.1.0",
+    "version": "0.2.0",
     "documentation": "https://github.com/mhelff/extended_window_status",
     "issue_tracker": "https://github.com/mhelff/extended_window_status/issues",
     "iot_class": "calculated",

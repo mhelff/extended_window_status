@@ -57,8 +57,22 @@
     }
   },
   "entity": {
+    "binary_sensor": {
+      "extended_window_binary": {
+        "state_attributes": {
+          "window_status": {
+            "state": {
+              "closed": "Fermé",
+              "open": "Ouvert",
+              "tilted": "Incliné"
+            }
+          }
+        }
+      }
+    },
     "sensor": {
       "extended_window_status": {
+        "name": "Statut détaillé",
         "state": {
           "closed": "Fermé",
           "open": "Ouvert",
