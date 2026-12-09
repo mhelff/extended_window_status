@@ -17,7 +17,7 @@ _ICON_DEFAULT = "mdi:window-closed"
 
 
 def compute_window_state(
-    hass: "HomeAssistant",
+    hass: HomeAssistant,
     base_entity: str,
     second_entity: str,
     mode: str,

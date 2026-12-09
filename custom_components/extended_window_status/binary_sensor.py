@@ -1,16 +1,20 @@
 import logging
 from typing import Any
 
-from homeassistant.components.binary_sensor import BinarySensorDeviceClass, BinarySensorEntity
+from homeassistant.components.binary_sensor import (
+    BinarySensorDeviceClass,
+    BinarySensorEntity,
+)
 from homeassistant.config_entries import ConfigEntry
+from homeassistant.const import CONF_DEVICE_ID
 from homeassistant.core import Event, HomeAssistant
-from homeassistant.helpers.device_registry import DeviceInfo, async_get as async_get_device_registry
+from homeassistant.helpers.device_registry import DeviceInfo
+from homeassistant.helpers.device_registry import async_get as async_get_device_registry
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
 from homeassistant.helpers.event import async_track_state_change_event
 from homeassistant.helpers.restore_state import RestoreEntity
-from homeassistant.const import CONF_DEVICE_ID
 
-from .const import DOMAIN, MODE_ROTARY_TILT, STATE_CLOSED, STATE_OPEN, STATE_TILTED
+from .const import DOMAIN, MODE_ROTARY_TILT, STATE_OPEN, STATE_TILTED
 from .helpers import compute_window_state, window_icon
 
 _LOGGER = logging.getLogger(__name__)

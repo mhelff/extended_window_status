@@ -1,12 +1,12 @@
 {
     "domain": "extended_window_status",
     "name": "Extended window status",
-    "version": "0.2.0",
-    "documentation": "https://github.com/mhelff/extended_window_status",
-    "issue_tracker": "https://github.com/mhelff/extended_window_status/issues",
-    "iot_class": "calculated",
+    "codeowners": ["@mhelff"],
     "config_flow": true,
     "dependencies": [],
-    "codeowners": ["@mhelff"],
-    "requirements": []
-    }
+    "documentation": "https://github.com/mhelff/extended_window_status",
+    "iot_class": "calculated",
+    "issue_tracker": "https://github.com/mhelff/extended_window_status/issues",
+    "requirements": [],
+    "version": "0.2.0"
+}

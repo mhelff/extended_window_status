@@ -1,14 +1,15 @@
 import logging
-from typing import Any
+from typing import Any, ClassVar
 
 from homeassistant.components.sensor import SensorDeviceClass, SensorEntity
 from homeassistant.config_entries import ConfigEntry
+from homeassistant.const import CONF_DEVICE_ID
 from homeassistant.core import Event, HomeAssistant
-from homeassistant.helpers.device_registry import DeviceInfo, async_get as async_get_device_registry
+from homeassistant.helpers.device_registry import DeviceInfo
+from homeassistant.helpers.device_registry import async_get as async_get_device_registry
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
 from homeassistant.helpers.event import async_track_state_change_event
 from homeassistant.helpers.restore_state import RestoreEntity
-from homeassistant.const import CONF_DEVICE_ID
 
 from .const import DOMAIN, MODE_ROTARY_TILT, STATE_CLOSED, STATE_OPEN, STATE_TILTED
 from .helpers import compute_window_state, window_icon
@@ -55,7 +56,7 @@ class ExtendedWindowStatus(SensorEntity, RestoreEntity):
     _attr_has_entity_name = True
     _attr_translation_key = DOMAIN
     _attr_device_class = SensorDeviceClass.ENUM
-    _attr_options = [STATE_CLOSED, STATE_OPEN, STATE_TILTED]
+    _attr_options: ClassVar[list[str]] = [STATE_CLOSED, STATE_OPEN, STATE_TILTED]
     _attr_should_poll = False
 
     def __init__(

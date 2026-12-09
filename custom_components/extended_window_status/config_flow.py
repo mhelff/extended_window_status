@@ -2,14 +2,18 @@ import logging
 from typing import Any
 
 import voluptuous as vol
-
-from homeassistant.config_entries import ConfigEntry, ConfigFlow, ConfigFlowResult, OptionsFlow
-from homeassistant.core import callback
+from homeassistant.config_entries import (
+    ConfigEntry,
+    ConfigFlow,
+    ConfigFlowResult,
+    OptionsFlow,
+)
 from homeassistant.const import CONF_DEVICE_ID
-from homeassistant.helpers.selector import selector
+from homeassistant.core import callback
 from homeassistant.helpers.device_registry import async_get as async_get_device_registry
+from homeassistant.helpers.selector import selector
 
-from .const import DOMAIN, MODE_ROTARY_TILT, MODE_BINARY_TILT
+from .const import DOMAIN, MODE_BINARY_TILT, MODE_ROTARY_TILT
 
 _LOGGER = logging.getLogger(__name__)
 
