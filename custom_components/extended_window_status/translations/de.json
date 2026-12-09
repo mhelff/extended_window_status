@@ -1,13 +1,70 @@
 {
-    "entity": {
-      "sensor": {
-        "extended_window_status": {
-          "state": {
-            "closed": "Geschlossen",
-            "open": "Geöffnet",
-            "tilted": "Gekippt"
-          }
+  "config": {
+    "step": {
+      "user": {
+        "title": "Erweiterter Fensterstatus",
+        "description": "Gerät und binären Sensor (oder Boolean-Helfer) für den primären Offen/Geschlossen-Status auswählen.",
+        "data": {
+          "device_id": "Gerät",
+          "base_entity": "Primärer Offen/Geschlossen-Sensor"
+        }
+      },
+      "mode": {
+        "title": "Erkennungsmodus",
+        "description": "Auswählen, wie der Kippmodus erkannt wird.",
+        "data": {
+          "mode": "Modus"
+        }
+      },
+      "second_entity": {
+        "title": "Zweiter Sensor",
+        "description": "Zweiten Sensor zur Erkennung des Kippmodus auswählen.",
+        "data": {
+          "second_entity": "Zweiter Sensor"
+        }
+      }
+    },
+    "error": {
+      "device_invalid": "Ausgewähltes Gerät nicht gefunden.",
+      "unknown": "Unerwarteter Fehler. Bitte die Logs prüfen."
+    },
+    "abort": {
+      "already_configured": "Dieses Gerät ist bereits konfiguriert."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Erweiterter Fensterstatus – Optionen",
+        "description": "Gerät, primären Sensor und Erkennungsmodus aktualisieren.",
+        "data": {
+          "device_id": "Gerät",
+          "base_entity": "Primärer Offen/Geschlossen-Sensor",
+          "mode": "Modus"
+        }
+      },
+      "second_entity": {
+        "title": "Zweiter Sensor",
+        "description": "Zweiten Sensor zur Erkennung des Kippmodus aktualisieren.",
+        "data": {
+          "second_entity": "Zweiter Sensor"
+        }
+      }
+    },
+    "error": {
+      "device_invalid": "Ausgewähltes Gerät nicht gefunden.",
+      "unknown": "Unerwarteter Fehler. Bitte die Logs prüfen."
+    }
+  },
+  "entity": {
+    "sensor": {
+      "extended_window_status": {
+        "state": {
+          "closed": "Geschlossen",
+          "open": "Geöffnet",
+          "tilted": "Gekippt"
         }
       }
     }
   }
+}

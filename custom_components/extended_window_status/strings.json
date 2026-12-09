@@ -1,0 +1,70 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Extended window status",
+        "description": "Select the device and the binary sensor (or boolean helper) that reports the primary open/closed state.",
+        "data": {
+          "device_id": "Device",
+          "base_entity": "Primary open/closed sensor"
+        }
+      },
+      "mode": {
+        "title": "Detection mode",
+        "description": "Select how the tilted state is detected.",
+        "data": {
+          "mode": "Mode"
+        }
+      },
+      "second_entity": {
+        "title": "Second sensor",
+        "description": "Select the second sensor used to detect the tilted state.",
+        "data": {
+          "second_entity": "Second sensor"
+        }
+      }
+    },
+    "error": {
+      "device_invalid": "Selected device not found.",
+      "unknown": "Unexpected error. Please check the logs."
+    },
+    "abort": {
+      "already_configured": "This device is already configured."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Extended window status options",
+        "description": "Update the device, primary sensor and detection mode.",
+        "data": {
+          "device_id": "Device",
+          "base_entity": "Primary open/closed sensor",
+          "mode": "Mode"
+        }
+      },
+      "second_entity": {
+        "title": "Second sensor",
+        "description": "Update the second sensor used to detect the tilted state.",
+        "data": {
+          "second_entity": "Second sensor"
+        }
+      }
+    },
+    "error": {
+      "device_invalid": "Selected device not found.",
+      "unknown": "Unexpected error. Please check the logs."
+    }
+  },
+  "entity": {
+    "sensor": {
+      "extended_window_status": {
+        "state": {
+          "closed": "Closed",
+          "open": "Open",
+          "tilted": "Tilted"
+        }
+      }
+    }
+  }
+}

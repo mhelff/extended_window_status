@@ -1,13 +1,70 @@
 {
-    "entity": {
-      "sensor": {
-        "extended_window_status": {
-          "state": {
-            "closed": "Fermé",
-            "open": "Ouvert",
-            "tilted": "Incliné"
-          }
+  "config": {
+    "step": {
+      "user": {
+        "title": "Statut de fenêtre étendu",
+        "description": "Sélectionnez l'appareil et le capteur binaire (ou helper booléen) pour l'état ouvert/fermé principal.",
+        "data": {
+          "device_id": "Appareil",
+          "base_entity": "Capteur ouvert/fermé principal"
+        }
+      },
+      "mode": {
+        "title": "Mode de détection",
+        "description": "Sélectionnez comment l'état incliné est détecté.",
+        "data": {
+          "mode": "Mode"
+        }
+      },
+      "second_entity": {
+        "title": "Deuxième capteur",
+        "description": "Sélectionnez le deuxième capteur pour détecter l'état incliné.",
+        "data": {
+          "second_entity": "Deuxième capteur"
+        }
+      }
+    },
+    "error": {
+      "device_invalid": "Appareil sélectionné introuvable.",
+      "unknown": "Erreur inattendue. Veuillez vérifier les journaux."
+    },
+    "abort": {
+      "already_configured": "Cet appareil est déjà configuré."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Options – Statut de fenêtre étendu",
+        "description": "Mettre à jour l'appareil, le capteur principal et le mode de détection.",
+        "data": {
+          "device_id": "Appareil",
+          "base_entity": "Capteur ouvert/fermé principal",
+          "mode": "Mode"
+        }
+      },
+      "second_entity": {
+        "title": "Deuxième capteur",
+        "description": "Mettre à jour le deuxième capteur pour l'état incliné.",
+        "data": {
+          "second_entity": "Deuxième capteur"
+        }
+      }
+    },
+    "error": {
+      "device_invalid": "Appareil sélectionné introuvable.",
+      "unknown": "Erreur inattendue. Veuillez vérifier les journaux."
+    }
+  },
+  "entity": {
+    "sensor": {
+      "extended_window_status": {
+        "state": {
+          "closed": "Fermé",
+          "open": "Ouvert",
+          "tilted": "Incliné"
         }
       }
     }
   }
+}

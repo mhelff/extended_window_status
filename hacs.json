@@ -1,3 +1,5 @@
 {
-    "name": "Extended window status"
+  "name": "Extended window status",
+  "homeassistant": "2023.9.0",
+  "render_readme": true
 }
