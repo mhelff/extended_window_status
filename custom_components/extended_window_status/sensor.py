@@ -3,10 +3,9 @@ from typing import Any, ClassVar
 
 from homeassistant.components.sensor import SensorDeviceClass, SensorEntity
 from homeassistant.config_entries import ConfigEntry
-from homeassistant.const import CONF_DEVICE_ID
+from homeassistant.const import CONF_NAME
 from homeassistant.core import Event, HomeAssistant
 from homeassistant.helpers.device_registry import DeviceInfo
-from homeassistant.helpers.device_registry import async_get as async_get_device_registry
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
 from homeassistant.helpers.event import async_track_state_change_event
 from homeassistant.helpers.restore_state import RestoreEntity
@@ -24,30 +23,25 @@ async def async_setup_entry(
     _LOGGER.debug("Setting up extended window sensor for config entry: %s", entry.entry_id)
 
     data: dict[str, Any] = {**entry.data, **entry.options}
-
-    device_id = data[CONF_DEVICE_ID]
+    name = data[CONF_NAME]
     base_entity = data["base_entity"]
     second_entity = data["second_entity"]
-    device_name = data["device_name"]
     mode = data.get("mode", MODE_ROTARY_TILT)
 
-    device_registry = async_get_device_registry(hass)
-    device_entry = device_registry.async_get(device_id)
-    if not device_entry:
-        _LOGGER.error("Device with ID %s not found in device registry", device_id)
-        return
+    unique_id_base = f"{base_entity}_{second_entity}_{mode}"
 
     async_add_entities(
         [
             ExtendedWindowStatus(
-                device_identifiers=device_entry.identifiers,
+                name=name,
+                unique_id_base=unique_id_base,
                 base_entity=base_entity,
                 second_entity=second_entity,
                 mode=mode,
             )
         ]
     )
-    _LOGGER.debug("Added extended window sensor for device %s", device_name)
+    _LOGGER.debug("Added extended window sensor for %s", name)
 
 
 class ExtendedWindowStatus(SensorEntity, RestoreEntity):
@@ -61,7 +55,8 @@ class ExtendedWindowStatus(SensorEntity, RestoreEntity):
 
     def __init__(
         self,
-        device_identifiers: set,
+        name: str,
+        unique_id_base: str,
         base_entity: str,
         second_entity: str,
         mode: str,
@@ -72,8 +67,13 @@ class ExtendedWindowStatus(SensorEntity, RestoreEntity):
         self._mode = mode
         self._remove_listeners: list = []
 
-        self._attr_unique_id = f"{DOMAIN}_{base_entity}_{second_entity}_{mode}"
-        self._attr_device_info = DeviceInfo(identifiers=device_identifiers)
+        self._attr_unique_id = f"{DOMAIN}_{unique_id_base}"
+        self._attr_device_info = DeviceInfo(
+            identifiers={(DOMAIN, unique_id_base)},
+            name=name,
+            manufacturer="Extended window status",
+            model="Virtual window sensor",
+        )
         self._attr_native_value: str | None = None
         self._attr_icon = window_icon(None)
 
@@ -85,19 +85,13 @@ class ExtendedWindowStatus(SensorEntity, RestoreEntity):
             second_entity,
         )
 
-    # ------------------------------------------------------------------
-    # Lifecycle
-    # ------------------------------------------------------------------
-
     async def async_added_to_hass(self) -> None:
         """Restore previous state and subscribe to source-entity changes."""
         await super().async_added_to_hass()
-
         last = await self.async_get_last_state()
         if last and last.state in (self._attr_options or []):
             self._attr_native_value = last.state
             self._attr_icon = window_icon(last.state)
-
         self._remove_listeners.append(
             async_track_state_change_event(
                 self.hass,
@@ -114,11 +108,6 @@ class ExtendedWindowStatus(SensorEntity, RestoreEntity):
             remove()
         self._remove_listeners.clear()
         await super().async_will_remove_from_hass()
-        _LOGGER.debug("Removed state change listeners for %s", self.entity_id)
-
-    # ------------------------------------------------------------------
-    # State update
-    # ------------------------------------------------------------------
 
     async def _async_state_changed(self, event: Event) -> None:
         """Handle state change of a source entity."""

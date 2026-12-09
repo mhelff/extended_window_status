@@ -3,9 +3,9 @@
     "step": {
       "user": {
         "title": "Statut de fenêtre étendu",
-        "description": "Sélectionnez l'appareil et le capteur binaire (ou helper booléen) pour l'état ouvert/fermé principal.",
+        "description": "Saisissez un nom pour cette fenêtre et sélectionnez le capteur binaire (ou helper booléen) pour l'état ouvert/fermé principal.",
         "data": {
-          "device_id": "Appareil",
+          "name": "Nom",
           "base_entity": "Capteur ouvert/fermé principal"
         }
       },
@@ -25,20 +25,20 @@
       }
     },
     "error": {
-      "device_invalid": "Appareil sélectionné introuvable.",
+      "name_empty": "Le nom ne peut pas être vide.",
       "unknown": "Erreur inattendue. Veuillez vérifier les journaux."
     },
     "abort": {
-      "already_configured": "Cet appareil est déjà configuré."
+      "already_configured": "Cette fenêtre est déjà configurée."
     }
   },
   "options": {
     "step": {
       "init": {
         "title": "Options – Statut de fenêtre étendu",
-        "description": "Mettre à jour l'appareil, le capteur principal et le mode de détection.",
+        "description": "Mettre à jour le nom, le capteur principal et le mode de détection.",
         "data": {
-          "device_id": "Appareil",
+          "name": "Nom",
           "base_entity": "Capteur ouvert/fermé principal",
           "mode": "Mode"
         }
@@ -52,7 +52,7 @@
       }
     },
     "error": {
-      "device_invalid": "Appareil sélectionné introuvable.",
+      "name_empty": "Le nom ne peut pas être vide.",
       "unknown": "Erreur inattendue. Veuillez vérifier les journaux."
     }
   },

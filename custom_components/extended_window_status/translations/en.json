@@ -3,9 +3,9 @@
     "step": {
       "user": {
         "title": "Extended window status",
-        "description": "Select the device and the binary sensor (or boolean helper) that reports the primary open/closed state.",
+        "description": "Enter a name for this window and select the binary sensor (or boolean helper) that reports the primary open/closed state.",
         "data": {
-          "device_id": "Device",
+          "name": "Name",
           "base_entity": "Primary open/closed sensor"
         }
       },
@@ -25,20 +25,20 @@
       }
     },
     "error": {
-      "device_invalid": "Selected device not found.",
+      "name_empty": "Name must not be empty.",
       "unknown": "Unexpected error. Please check the logs."
     },
     "abort": {
-      "already_configured": "This device is already configured."
+      "already_configured": "This window is already configured."
     }
   },
   "options": {
     "step": {
       "init": {
         "title": "Extended window status options",
-        "description": "Update the device, primary sensor and detection mode.",
+        "description": "Update the name, primary sensor and detection mode.",
         "data": {
-          "device_id": "Device",
+          "name": "Name",
           "base_entity": "Primary open/closed sensor",
           "mode": "Mode"
         }
@@ -52,7 +52,7 @@
       }
     },
     "error": {
-      "device_invalid": "Selected device not found.",
+      "name_empty": "Name must not be empty.",
       "unknown": "Unexpected error. Please check the logs."
     }
   },

@@ -6,10 +6,9 @@ from homeassistant.components.binary_sensor import (
     BinarySensorEntity,
 )
 from homeassistant.config_entries import ConfigEntry
-from homeassistant.const import CONF_DEVICE_ID
+from homeassistant.const import CONF_NAME
 from homeassistant.core import Event, HomeAssistant
 from homeassistant.helpers.device_registry import DeviceInfo
-from homeassistant.helpers.device_registry import async_get as async_get_device_registry
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
 from homeassistant.helpers.event import async_track_state_change_event
 from homeassistant.helpers.restore_state import RestoreEntity
@@ -31,30 +30,25 @@ async def async_setup_entry(
     )
 
     data: dict[str, Any] = {**entry.data, **entry.options}
-
-    device_id = data[CONF_DEVICE_ID]
+    name = data[CONF_NAME]
     base_entity = data["base_entity"]
     second_entity = data["second_entity"]
-    device_name = data["device_name"]
     mode = data.get("mode", MODE_ROTARY_TILT)
 
-    device_registry = async_get_device_registry(hass)
-    device_entry = device_registry.async_get(device_id)
-    if not device_entry:
-        _LOGGER.error("Device with ID %s not found in device registry", device_id)
-        return
+    unique_id_base = f"{base_entity}_{second_entity}_{mode}"
 
     async_add_entities(
         [
             ExtendedWindowBinarySensor(
-                device_identifiers=device_entry.identifiers,
+                name=name,
+                unique_id_base=unique_id_base,
                 base_entity=base_entity,
                 second_entity=second_entity,
                 mode=mode,
             )
         ]
     )
-    _LOGGER.debug("Added extended window binary sensor for device %s", device_name)
+    _LOGGER.debug("Added extended window binary sensor for %s", name)
 
 
 class ExtendedWindowBinarySensor(BinarySensorEntity, RestoreEntity):
@@ -64,7 +58,6 @@ class ExtendedWindowBinarySensor(BinarySensorEntity, RestoreEntity):
     ``window_status`` extra state attribute.
     """
 
-    # Primary entity of the device — no name suffix, entity name == device name
     _attr_has_entity_name = True
     _attr_name = None
     _attr_translation_key = "extended_window_binary"
@@ -73,7 +66,8 @@ class ExtendedWindowBinarySensor(BinarySensorEntity, RestoreEntity):
 
     def __init__(
         self,
-        device_identifiers: set,
+        name: str,
+        unique_id_base: str,
         base_entity: str,
         second_entity: str,
         mode: str,
@@ -85,9 +79,13 @@ class ExtendedWindowBinarySensor(BinarySensorEntity, RestoreEntity):
         self._window_status: str | None = None
         self._remove_listeners: list = []
 
-        # Distinct unique_id from the enum sensor
-        self._attr_unique_id = f"{DOMAIN}_{base_entity}_{second_entity}_{mode}_binary"
-        self._attr_device_info = DeviceInfo(identifiers=device_identifiers)
+        self._attr_unique_id = f"{DOMAIN}_{unique_id_base}_binary"
+        self._attr_device_info = DeviceInfo(
+            identifiers={(DOMAIN, unique_id_base)},
+            name=name,
+            manufacturer="Extended window status",
+            model="Virtual window sensor",
+        )
         self._attr_is_on: bool | None = None
         self._attr_icon = window_icon(None)
 
@@ -99,20 +97,14 @@ class ExtendedWindowBinarySensor(BinarySensorEntity, RestoreEntity):
             second_entity,
         )
 
-    # ------------------------------------------------------------------
-    # Lifecycle
-    # ------------------------------------------------------------------
-
     async def async_added_to_hass(self) -> None:
         """Restore previous state and subscribe to source-entity changes."""
         await super().async_added_to_hass()
-
         last = await self.async_get_last_state()
         if last:
             self._attr_is_on = last.state == "on"
             self._window_status = last.attributes.get(ATTR_WINDOW_STATUS)
             self._attr_icon = window_icon(self._window_status)
-
         self._remove_listeners.append(
             async_track_state_change_event(
                 self.hass,
@@ -129,11 +121,6 @@ class ExtendedWindowBinarySensor(BinarySensorEntity, RestoreEntity):
             remove()
         self._remove_listeners.clear()
         await super().async_will_remove_from_hass()
-        _LOGGER.debug("Removed state change listeners for %s", self.entity_id)
-
-    # ------------------------------------------------------------------
-    # State update
-    # ------------------------------------------------------------------
 
     async def _async_state_changed(self, event: Event) -> None:
         """Handle state change of a source entity."""
@@ -152,8 +139,9 @@ class ExtendedWindowBinarySensor(BinarySensorEntity, RestoreEntity):
                 self.entity_id or self._attr_unique_id,
             )
             self._window_status = status
-            # Binary: on = window is not fully closed
-            self._attr_is_on = status in (STATE_OPEN, STATE_TILTED) if status is not None else None
+            self._attr_is_on = (
+                status in (STATE_OPEN, STATE_TILTED) if status is not None else None
+            )
             self._attr_icon = window_icon(status)
             _LOGGER.debug(
                 "Updated binary sensor %s: is_on=%s window_status=%s",
@@ -166,10 +154,6 @@ class ExtendedWindowBinarySensor(BinarySensorEntity, RestoreEntity):
             self._window_status = None
             self._attr_is_on = None
             self._attr_icon = window_icon(None)
-
-    # ------------------------------------------------------------------
-    # Extra state attributes
-    # ------------------------------------------------------------------
 
     @property
     def extra_state_attributes(self) -> dict[str, str | None]:

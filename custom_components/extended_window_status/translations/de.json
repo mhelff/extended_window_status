@@ -3,9 +3,9 @@
     "step": {
       "user": {
         "title": "Erweiterter Fensterstatus",
-        "description": "Gerät und binären Sensor (oder Boolean-Helfer) für den primären Offen/Geschlossen-Status auswählen.",
+        "description": "Name für dieses Fenster vergeben und den binären Sensor (oder Boolean-Helfer) für den primären Offen/Geschlossen-Status auswählen.",
         "data": {
-          "device_id": "Gerät",
+          "name": "Name",
           "base_entity": "Primärer Offen/Geschlossen-Sensor"
         }
       },
@@ -25,20 +25,20 @@
       }
     },
     "error": {
-      "device_invalid": "Ausgewähltes Gerät nicht gefunden.",
+      "name_empty": "Name darf nicht leer sein.",
       "unknown": "Unerwarteter Fehler. Bitte die Logs prüfen."
     },
     "abort": {
-      "already_configured": "Dieses Gerät ist bereits konfiguriert."
+      "already_configured": "Dieses Fenster ist bereits konfiguriert."
     }
   },
   "options": {
     "step": {
       "init": {
         "title": "Erweiterter Fensterstatus – Optionen",
-        "description": "Gerät, primären Sensor und Erkennungsmodus aktualisieren.",
+        "description": "Name, primären Sensor und Erkennungsmodus aktualisieren.",
         "data": {
-          "device_id": "Gerät",
+          "name": "Name",
           "base_entity": "Primärer Offen/Geschlossen-Sensor",
           "mode": "Modus"
         }
@@ -52,7 +52,7 @@
       }
     },
     "error": {
-      "device_invalid": "Ausgewähltes Gerät nicht gefunden.",
+      "name_empty": "Name darf nicht leer sein.",
       "unknown": "Unerwarteter Fehler. Bitte die Logs prüfen."
     }
   },
