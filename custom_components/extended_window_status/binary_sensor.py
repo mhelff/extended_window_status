@@ -96,11 +96,12 @@ class ExtendedWindowBinarySensor(BinarySensorEntity, RestoreEntity):
 
     @property
     def extra_state_attributes(self) -> dict[str, Any]:
-        """Expose window status, type, wing count and per-wing states."""
+        """Expose window status, type, wing list, wing count and per-wing states."""
         return {
             ATTR_WINDOW_STATUS: self._window_status,
             "window_type": self._window_type,
             "num_wings": len(self._wings),
+            "wings": ",".join(self._wing_names),
             **self._wing_states,
         }
 

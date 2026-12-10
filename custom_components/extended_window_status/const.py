@@ -17,11 +17,11 @@ WINGS_MAX: dict[str, int] = {
     WINDOW_TYPE_SKYLIGHT: 1,
 }
 
-# Wing names by count
+# Wing names by count — English abbreviations
 WING_NAMES: dict[int, list[str]] = {
-    1: [""],
-    2: ["links", "rechts"],
-    3: ["links", "mitte", "rechts"],
+    1: ["w1"],
+    2: ["left", "right"],
+    3: ["left", "center", "right"],
 }
 
 # Sensor types per wing

@@ -22,11 +22,11 @@ _ICON_MAP: dict[str, str] = {
 }
 _ICON_DEFAULT = "mdi:window-closed"
 
-# Human-readable labels for mixed-state display (wing names are German, so labels match)
+# Human-readable labels for mixed-state display — English to match wing names
 _STATE_LABEL: dict[str, str] = {
-    STATE_CLOSED: "geschlossen",
-    STATE_OPEN: "geöffnet",
-    STATE_TILTED: "gekippt",
+    STATE_CLOSED: "closed",
+    STATE_OPEN: "open",
+    STATE_TILTED: "tilted",
 }
 
 

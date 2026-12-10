@@ -84,10 +84,11 @@ class ExtendedWindowStatus(SensorEntity, RestoreEntity):
 
     @property
     def extra_state_attributes(self) -> dict[str, Any]:
-        """Expose window type, wing count and per-wing states."""
+        """Expose window type, wing count, wing list and per-wing states."""
         return {
             "window_type": self._window_type,
             "num_wings": len(self._wings),
+            "wings": ",".join(self._wing_names),
             **self._wing_states,
         }
 
