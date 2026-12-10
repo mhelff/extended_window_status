@@ -22,6 +22,13 @@ _ICON_MAP: dict[str, str] = {
 }
 _ICON_DEFAULT = "mdi:window-closed"
 
+# Human-readable labels for mixed-state display (wing names are German, so labels match)
+_STATE_LABEL: dict[str, str] = {
+    STATE_CLOSED: "geschlossen",
+    STATE_OPEN: "geöffnet",
+    STATE_TILTED: "gekippt",
+}
+
 
 def compute_wing_state(
     hass: HomeAssistant,
@@ -91,7 +98,10 @@ def compute_window_state(
     logger: logging.Logger,
     caller_id: str,
 ) -> str | None:
-    """Aggregate states across all wings: open > tilted > closed."""
+    """Aggregate states across all wings: open > tilted > closed.
+
+    Used by the binary sensor and for icon selection.
+    """
     states = [compute_wing_state(hass, w, logger, caller_id) for w in wings]
     if any(s == STATE_OPEN for s in states):
         return STATE_OPEN
@@ -99,10 +109,46 @@ def compute_window_state(
         return STATE_TILTED
     if all(s is None for s in states):
         return None
-    # At least one closed, rest None → treat as closed
     if all(s in (STATE_CLOSED, None) for s in states):
         return STATE_CLOSED
     return None
+
+
+def compute_window_status_text(
+    hass: HomeAssistant,
+    wings: list[dict],
+    wing_names: list[str],
+    logger: logging.Logger,
+    caller_id: str,
+) -> str | None:
+    """Compute the sensor display value.
+
+    * All wings share the same state → return the machine-readable key
+      ("closed" / "open" / "tilted"); HA translates it via translation_key.
+    * Wings differ → return a human-readable summary like
+      "links: geöffnet · rechts: geschlossen".
+    * All unavailable → return None.
+    """
+    states = [compute_wing_state(hass, w, logger, caller_id) for w in wings]
+
+    if all(s is None for s in states):
+        return None
+
+    non_none = [s for s in states if s is not None]
+    unique = set(non_none)
+
+    if len(unique) == 1:
+        # Uniform: return the single machine-readable key (translated by HA)
+        return unique.pop()
+
+    # Mixed: build per-wing text
+    parts: list[str] = []
+    for name, state in zip(wing_names, states):
+        if state is None:
+            continue
+        label = _STATE_LABEL.get(state, state)
+        parts.append(f"{name}: {label}" if name else label)
+    return " · ".join(parts) if parts else None
 
 
 def wing_entity_ids(wings: list[dict]) -> list[str]:

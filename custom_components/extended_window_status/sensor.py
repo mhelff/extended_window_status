@@ -1,7 +1,7 @@
 import logging
-from typing import Any, ClassVar
+from typing import Any
 
-from homeassistant.components.sensor import SensorDeviceClass, SensorEntity
+from homeassistant.components.sensor import SensorEntity
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.const import CONF_NAME
 from homeassistant.core import Event, HomeAssistant
@@ -10,8 +10,13 @@ from homeassistant.helpers.entity_platform import AddEntitiesCallback
 from homeassistant.helpers.event import async_track_state_change_event
 from homeassistant.helpers.restore_state import RestoreEntity
 
-from .const import DOMAIN, STATE_CLOSED, STATE_OPEN, STATE_TILTED
-from .helpers import compute_window_state, window_icon, wing_entity_ids
+from .const import DOMAIN, WING_NAMES
+from .helpers import (
+    compute_window_state,
+    compute_window_status_text,
+    window_icon,
+    wing_entity_ids,
+)
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -26,24 +31,32 @@ async def async_setup_entry(
     wings: list[dict] = data["wings"]
     uid_base: str = data.get("_uid_base") or entry.entry_id
 
+    num_wings = len(wings)
+    wing_names = WING_NAMES.get(num_wings, [str(i + 1) for i in range(num_wings)])
+
     async_add_entities(
-        [ExtendedWindowStatus(name=name, uid_base=uid_base, wings=wings)]
+        [ExtendedWindowStatus(name=name, uid_base=uid_base, wings=wings, wing_names=wing_names)]
     )
-    _LOGGER.debug("Added extended window sensor for %s (%d wings)", name, len(wings))
+    _LOGGER.debug("Added extended window sensor for %s (%d wings)", name, num_wings)
 
 
 class ExtendedWindowStatus(SensorEntity, RestoreEntity):
-    """Enum sensor that shows the aggregated open/closed/tilted state."""
+    """Sensor showing per-wing detail when wings differ, single state when uniform."""
 
     _attr_has_entity_name = True
     _attr_translation_key = DOMAIN
-    _attr_device_class = SensorDeviceClass.ENUM
-    _attr_options: ClassVar[list[str]] = [STATE_CLOSED, STATE_OPEN, STATE_TILTED]
     _attr_should_poll = False
 
-    def __init__(self, name: str, uid_base: str, wings: list[dict]) -> None:
+    def __init__(
+        self,
+        name: str,
+        uid_base: str,
+        wings: list[dict],
+        wing_names: list[str],
+    ) -> None:
         """Initialize the sensor."""
         self._wings = wings
+        self._wing_names = wing_names
         self._remove_listeners: list = []
 
         self._attr_unique_id = f"{DOMAIN}_{uid_base}"
@@ -60,7 +73,7 @@ class ExtendedWindowStatus(SensorEntity, RestoreEntity):
         """Restore previous state and subscribe to source-entity changes."""
         await super().async_added_to_hass()
         last = await self.async_get_last_state()
-        if last and last.state in (self._attr_options or []):
+        if last and last.state not in ("unknown", "unavailable"):
             self._attr_native_value = last.state
             self._attr_icon = window_icon(last.state)
         self._remove_listeners.append(
@@ -86,11 +99,14 @@ class ExtendedWindowStatus(SensorEntity, RestoreEntity):
 
     async def _async_update_state(self) -> None:
         try:
-            new_value = compute_window_state(
-                self.hass, self._wings, _LOGGER, self.entity_id or self._attr_unique_id
+            caller = self.entity_id or self._attr_unique_id
+            new_value = compute_window_status_text(
+                self.hass, self._wings, self._wing_names, _LOGGER, caller
             )
+            # Icon driven by the aggregated state (open > tilted > closed)
+            aggregated = compute_window_state(self.hass, self._wings, _LOGGER, caller)
             self._attr_native_value = new_value
-            self._attr_icon = window_icon(new_value)
+            self._attr_icon = window_icon(aggregated)
             _LOGGER.debug("Updated state for %s: %s", self.entity_id, new_value)
         except Exception:
             _LOGGER.exception("Unexpected error updating %s", self.entity_id)
