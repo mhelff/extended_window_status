@@ -30,8 +30,8 @@
         }
       },
       "wing": {
-        "title": "Flügel {num} von {total}",
-        "description": "Sensortyp und Entität(en) für diesen Flügel auswählen. Der zweite Sensor ist für alle Typen außer 'Einfacher Binär-Sensor' erforderlich.",
+        "title": "Flügel: {wing_name}",
+        "description": "Sensortyp und Entität(en) für Flügel '{wing_name}' auswählen. Der zweite Sensor ist für alle Typen außer 'Einfacher Binär-Sensor' erforderlich.",
         "data": {
           "sensor_type": "Sensortyp",
           "primary_entity": "Primärer Sensor (Offen/Geschlossen)",
@@ -64,8 +64,8 @@
         }
       },
       "wing": {
-        "title": "Flügel {num} von {total}",
-        "description": "Sensortyp und Entität(en) für diesen Flügel aktualisieren.",
+        "title": "Flügel: {wing_name}",
+        "description": "Sensortyp und Entität(en) für Flügel '{wing_name}' aktualisieren.",
         "data": {
           "sensor_type": "Sensortyp",
           "primary_entity": "Primärer Sensor (Offen/Geschlossen)",

@@ -21,6 +21,7 @@ from .const import (
     WINDOW_TYPE_SIMPLE,
     WINDOW_TYPE_SKYLIGHT,
     WINDOW_TYPE_TILT,
+    WING_NAMES,
     WINGS_MAX,
     WINGS_MIN,
 )
@@ -122,7 +123,6 @@ class ExtendedWindowStatusConfigFlow(ConfigFlow, domain=DOMAIN):
                                 {"label": "1", "value": "1"},
                                 {"label": "2", "value": "2"},
                                 {"label": "3", "value": "3"},
-                                {"label": "4", "value": "4"},
                             ]
                         }
                     }
@@ -174,6 +174,7 @@ class ExtendedWindowStatusConfigFlow(ConfigFlow, domain=DOMAIN):
             description_placeholders={
                 "num": str(wing_idx + 1),
                 "total": str(num_wings),
+                "wing_name": WING_NAMES.get(num_wings, [""])[wing_idx] if num_wings in WING_NAMES else str(wing_idx + 1),
             },
         )
 
@@ -316,5 +317,6 @@ class ExtendedWindowStatusOptionsFlow(OptionsFlow):
             description_placeholders={
                 "num": str(wing_idx + 1),
                 "total": str(num_wings),
+                "wing_name": WING_NAMES.get(num_wings, [""])[wing_idx] if num_wings in WING_NAMES else str(wing_idx + 1),
             },
         )
