@@ -14,12 +14,7 @@ from homeassistant.helpers.event import async_track_state_change_event
 from homeassistant.helpers.restore_state import RestoreEntity
 
 from .const import DOMAIN, STATE_OPEN, STATE_TILTED, WING_NAMES
-from .helpers import (
-    compute_window_state,
-    compute_wing_states,
-    window_icon,
-    wing_entity_ids,
-)
+from .helpers import compute_window_state, window_icon, wing_entity_ids
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -55,10 +50,7 @@ async def async_setup_entry(
 
 
 class ExtendedWindowBinarySensor(BinarySensorEntity, RestoreEntity):
-    """Binary sensor that is ON whenever the window is open or tilted.
-
-    Extra attributes: window_status, window_type, num_wings, wing_{name} per wing.
-    """
+    """Binary sensor: ON when at least one wing is open or tilted."""
 
     _attr_has_entity_name = True
     _attr_name = None
@@ -74,11 +66,9 @@ class ExtendedWindowBinarySensor(BinarySensorEntity, RestoreEntity):
         wing_names: list[str],
         window_type: str,
     ) -> None:
-        """Initialize the binary sensor."""
         self._wings = wings
         self._wing_names = wing_names
         self._window_type = window_type
-        self._wing_states: dict[str, str | None] = {}
         self._remove_listeners: list = []
 
         self._attr_unique_id = f"{DOMAIN}_{uid_base}_binary"
@@ -93,16 +83,14 @@ class ExtendedWindowBinarySensor(BinarySensorEntity, RestoreEntity):
 
     @property
     def extra_state_attributes(self) -> dict[str, Any]:
-        """Expose window type, wing list, wing count and per-wing states."""
+        """Expose window type, wing count and wing list."""
         return {
             "window_type": self._window_type,
             "num_wings": len(self._wings),
             "wings": ",".join(self._wing_names),
-            **self._wing_states,
         }
 
     async def async_added_to_hass(self) -> None:
-        """Restore previous state and subscribe to source-entity changes."""
         await super().async_added_to_hass()
         last = await self.async_get_last_state()
         if last:
@@ -119,7 +107,6 @@ class ExtendedWindowBinarySensor(BinarySensorEntity, RestoreEntity):
         _LOGGER.debug("Set up state change listeners for %s", self.entity_id)
 
     async def async_will_remove_from_hass(self) -> None:
-        """Clean up listeners."""
         for remove in self._remove_listeners:
             remove()
         self._remove_listeners.clear()
@@ -131,22 +118,15 @@ class ExtendedWindowBinarySensor(BinarySensorEntity, RestoreEntity):
 
     async def _async_update_state(self) -> None:
         try:
-            caller = self.entity_id or self._attr_unique_id
-            self._wing_states = compute_wing_states(
-                self.hass, self._wings, self._wing_names, _LOGGER, caller
+            status = compute_window_state(
+                self.hass, self._wings, _LOGGER, self.entity_id or self._attr_unique_id
             )
-            status = compute_window_state(self.hass, self._wings, _LOGGER, caller)
             self._attr_is_on = (
                 status in (STATE_OPEN, STATE_TILTED) if status is not None else None
             )
             self._attr_icon = window_icon(status)
-            _LOGGER.debug(
-                "Updated binary sensor %s: is_on=%s",
-                self.entity_id,
-                self._attr_is_on,
-            )
+            _LOGGER.debug("Updated binary sensor %s: is_on=%s", self.entity_id, self._attr_is_on)
         except Exception:
             _LOGGER.exception("Unexpected error updating %s", self.entity_id)
-            self._wing_states = {}
             self._attr_is_on = None
             self._attr_icon = window_icon(None)

@@ -82,21 +82,18 @@
   },
   "entity": {
     "binary_sensor": {
-      "extended_window_binary": {
-        "state_attributes": {
-          "window_status": {
-            "state": {
-              "closed": "Geschlossen",
-              "open": "Geöffnet",
-              "tilted": "Gekippt"
-            }
-          }
-        }
-      }
+      "extended_window_binary": {}
     },
     "sensor": {
       "extended_window_status": {
         "name": "Erweiterter Status",
+        "state": {
+          "closed": "Geschlossen",
+          "open": "Geöffnet",
+          "tilted": "Gekippt"
+        }
+      },
+      "wing_state": {
         "state": {
           "closed": "Geschlossen",
           "open": "Geöffnet",
