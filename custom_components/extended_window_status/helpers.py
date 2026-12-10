@@ -141,10 +141,10 @@ def compute_window_status_text(
         # Uniform: return the single machine-readable key (translated by HA)
         return unique.pop()
 
-    # Mixed: build per-wing text
+    # Mixed: build per-wing text — only mention wings that are not closed
     parts: list[str] = []
     for name, state in zip(wing_names, states):
-        if state is None:
+        if state is None or state == STATE_CLOSED:
             continue
         label = _STATE_LABEL.get(state, state)
         parts.append(f"{name}: {label}" if name else label)
