@@ -151,6 +151,21 @@ def compute_window_status_text(
     return " · ".join(parts) if parts else None
 
 
+def compute_wing_states(
+    hass: HomeAssistant,
+    wings: list[dict],
+    wing_names: list[str],
+    logger: logging.Logger,
+    caller_id: str,
+) -> dict[str, str | None]:
+    """Return per-wing state keyed by attribute name (wing_{name} or wing_1)."""
+    result: dict[str, str | None] = {}
+    for i, (wing, name) in enumerate(zip(wings, wing_names)):
+        attr_key = f"wing_{name}" if name else f"wing_{i + 1}"
+        result[attr_key] = compute_wing_state(hass, wing, logger, caller_id)
+    return result
+
+
 def wing_entity_ids(wings: list[dict]) -> list[str]:
     """Return all tracked entity IDs across all wings."""
     ids: list[str] = []

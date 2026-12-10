@@ -13,8 +13,13 @@ from homeassistant.helpers.entity_platform import AddEntitiesCallback
 from homeassistant.helpers.event import async_track_state_change_event
 from homeassistant.helpers.restore_state import RestoreEntity
 
-from .const import DOMAIN, STATE_OPEN, STATE_TILTED
-from .helpers import compute_window_state, window_icon, wing_entity_ids
+from .const import DOMAIN, STATE_OPEN, STATE_TILTED, WING_NAMES
+from .helpers import (
+    compute_window_state,
+    compute_wing_states,
+    window_icon,
+    wing_entity_ids,
+)
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -31,19 +36,30 @@ async def async_setup_entry(
     data: dict[str, Any] = {**entry.data, **entry.options}
     name = data[CONF_NAME]
     wings: list[dict] = data["wings"]
+    window_type: str = data.get("window_type", "tilt")
     uid_base: str = data.get("_uid_base") or entry.entry_id
 
+    num_wings = len(wings)
+    wing_names = WING_NAMES.get(num_wings, [str(i + 1) for i in range(num_wings)])
+
     async_add_entities(
-        [ExtendedWindowBinarySensor(name=name, uid_base=uid_base, wings=wings)]
+        [
+            ExtendedWindowBinarySensor(
+                name=name,
+                uid_base=uid_base,
+                wings=wings,
+                wing_names=wing_names,
+                window_type=window_type,
+            )
+        ]
     )
-    _LOGGER.debug("Added extended window binary sensor for %s (%d wings)", name, len(wings))
+    _LOGGER.debug("Added extended window binary sensor for %s (%d wings)", name, num_wings)
 
 
 class ExtendedWindowBinarySensor(BinarySensorEntity, RestoreEntity):
     """Binary sensor that is ON whenever the window is open or tilted.
 
-    The detailed state (closed / tilted / open) is exposed as the
-    ``window_status`` extra state attribute.
+    Extra attributes: window_status, window_type, num_wings, wing_{name} per wing.
     """
 
     _attr_has_entity_name = True
@@ -52,10 +68,20 @@ class ExtendedWindowBinarySensor(BinarySensorEntity, RestoreEntity):
     _attr_device_class = BinarySensorDeviceClass.WINDOW
     _attr_should_poll = False
 
-    def __init__(self, name: str, uid_base: str, wings: list[dict]) -> None:
+    def __init__(
+        self,
+        name: str,
+        uid_base: str,
+        wings: list[dict],
+        wing_names: list[str],
+        window_type: str,
+    ) -> None:
         """Initialize the binary sensor."""
         self._wings = wings
+        self._wing_names = wing_names
+        self._window_type = window_type
         self._window_status: str | None = None
+        self._wing_states: dict[str, str | None] = {}
         self._remove_listeners: list = []
 
         self._attr_unique_id = f"{DOMAIN}_{uid_base}_binary"
@@ -67,6 +93,16 @@ class ExtendedWindowBinarySensor(BinarySensorEntity, RestoreEntity):
         )
         self._attr_is_on: bool | None = None
         self._attr_icon = window_icon(None)
+
+    @property
+    def extra_state_attributes(self) -> dict[str, Any]:
+        """Expose window status, type, wing count and per-wing states."""
+        return {
+            ATTR_WINDOW_STATUS: self._window_status,
+            "window_type": self._window_type,
+            "num_wings": len(self._wings),
+            **self._wing_states,
+        }
 
     async def async_added_to_hass(self) -> None:
         """Restore previous state and subscribe to source-entity changes."""
@@ -99,9 +135,11 @@ class ExtendedWindowBinarySensor(BinarySensorEntity, RestoreEntity):
 
     async def _async_update_state(self) -> None:
         try:
-            status = compute_window_state(
-                self.hass, self._wings, _LOGGER, self.entity_id or self._attr_unique_id
+            caller = self.entity_id or self._attr_unique_id
+            self._wing_states = compute_wing_states(
+                self.hass, self._wings, self._wing_names, _LOGGER, caller
             )
+            status = compute_window_state(self.hass, self._wings, _LOGGER, caller)
             self._window_status = status
             self._attr_is_on = (
                 status in (STATE_OPEN, STATE_TILTED) if status is not None else None
@@ -115,11 +153,7 @@ class ExtendedWindowBinarySensor(BinarySensorEntity, RestoreEntity):
             )
         except Exception:
             _LOGGER.exception("Unexpected error updating %s", self.entity_id)
+            self._wing_states = {}
             self._window_status = None
             self._attr_is_on = None
             self._attr_icon = window_icon(None)
-
-    @property
-    def extra_state_attributes(self) -> dict[str, str | None]:
-        """Expose the detailed window status as an attribute."""
-        return {ATTR_WINDOW_STATUS: self._window_status}

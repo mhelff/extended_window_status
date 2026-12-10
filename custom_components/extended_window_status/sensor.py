@@ -14,6 +14,7 @@ from .const import DOMAIN, WING_NAMES
 from .helpers import (
     compute_window_state,
     compute_window_status_text,
+    compute_wing_states,
     window_icon,
     wing_entity_ids,
 )
@@ -29,13 +30,22 @@ async def async_setup_entry(
     data: dict[str, Any] = {**entry.data, **entry.options}
     name = data[CONF_NAME]
     wings: list[dict] = data["wings"]
+    window_type: str = data.get("window_type", "tilt")
     uid_base: str = data.get("_uid_base") or entry.entry_id
 
     num_wings = len(wings)
     wing_names = WING_NAMES.get(num_wings, [str(i + 1) for i in range(num_wings)])
 
     async_add_entities(
-        [ExtendedWindowStatus(name=name, uid_base=uid_base, wings=wings, wing_names=wing_names)]
+        [
+            ExtendedWindowStatus(
+                name=name,
+                uid_base=uid_base,
+                wings=wings,
+                wing_names=wing_names,
+                window_type=window_type,
+            )
+        ]
     )
     _LOGGER.debug("Added extended window sensor for %s (%d wings)", name, num_wings)
 
@@ -53,10 +63,13 @@ class ExtendedWindowStatus(SensorEntity, RestoreEntity):
         uid_base: str,
         wings: list[dict],
         wing_names: list[str],
+        window_type: str,
     ) -> None:
         """Initialize the sensor."""
         self._wings = wings
         self._wing_names = wing_names
+        self._window_type = window_type
+        self._wing_states: dict[str, str | None] = {}
         self._remove_listeners: list = []
 
         self._attr_unique_id = f"{DOMAIN}_{uid_base}"
@@ -68,6 +81,15 @@ class ExtendedWindowStatus(SensorEntity, RestoreEntity):
         )
         self._attr_native_value: str | None = None
         self._attr_icon = window_icon(None)
+
+    @property
+    def extra_state_attributes(self) -> dict[str, Any]:
+        """Expose window type, wing count and per-wing states."""
+        return {
+            "window_type": self._window_type,
+            "num_wings": len(self._wings),
+            **self._wing_states,
+        }
 
     async def async_added_to_hass(self) -> None:
         """Restore previous state and subscribe to source-entity changes."""
@@ -100,15 +122,18 @@ class ExtendedWindowStatus(SensorEntity, RestoreEntity):
     async def _async_update_state(self) -> None:
         try:
             caller = self.entity_id or self._attr_unique_id
+            self._wing_states = compute_wing_states(
+                self.hass, self._wings, self._wing_names, _LOGGER, caller
+            )
             new_value = compute_window_status_text(
                 self.hass, self._wings, self._wing_names, _LOGGER, caller
             )
-            # Icon driven by the aggregated state (open > tilted > closed)
             aggregated = compute_window_state(self.hass, self._wings, _LOGGER, caller)
             self._attr_native_value = new_value
             self._attr_icon = window_icon(aggregated)
             _LOGGER.debug("Updated state for %s: %s", self.entity_id, new_value)
         except Exception:
             _LOGGER.exception("Unexpected error updating %s", self.entity_id)
+            self._wing_states = {}
             self._attr_native_value = None
             self._attr_icon = window_icon(None)
