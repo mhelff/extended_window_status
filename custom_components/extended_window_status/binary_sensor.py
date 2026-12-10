@@ -23,8 +23,6 @@ from .helpers import (
 
 _LOGGER = logging.getLogger(__name__)
 
-ATTR_WINDOW_STATUS = "window_status"
-
 
 async def async_setup_entry(
     hass: HomeAssistant, entry: ConfigEntry, async_add_entities: AddEntitiesCallback
@@ -80,7 +78,6 @@ class ExtendedWindowBinarySensor(BinarySensorEntity, RestoreEntity):
         self._wings = wings
         self._wing_names = wing_names
         self._window_type = window_type
-        self._window_status: str | None = None
         self._wing_states: dict[str, str | None] = {}
         self._remove_listeners: list = []
 
@@ -96,9 +93,8 @@ class ExtendedWindowBinarySensor(BinarySensorEntity, RestoreEntity):
 
     @property
     def extra_state_attributes(self) -> dict[str, Any]:
-        """Expose window status, type, wing list, wing count and per-wing states."""
+        """Expose window type, wing list, wing count and per-wing states."""
         return {
-            ATTR_WINDOW_STATUS: self._window_status,
             "window_type": self._window_type,
             "num_wings": len(self._wings),
             "wings": ",".join(self._wing_names),
@@ -111,8 +107,7 @@ class ExtendedWindowBinarySensor(BinarySensorEntity, RestoreEntity):
         last = await self.async_get_last_state()
         if last:
             self._attr_is_on = last.state == "on"
-            self._window_status = last.attributes.get(ATTR_WINDOW_STATUS)
-            self._attr_icon = window_icon(self._window_status)
+            self._attr_icon = window_icon(last.attributes.get("window_status"))
         self._remove_listeners.append(
             async_track_state_change_event(
                 self.hass,
@@ -141,20 +136,17 @@ class ExtendedWindowBinarySensor(BinarySensorEntity, RestoreEntity):
                 self.hass, self._wings, self._wing_names, _LOGGER, caller
             )
             status = compute_window_state(self.hass, self._wings, _LOGGER, caller)
-            self._window_status = status
             self._attr_is_on = (
                 status in (STATE_OPEN, STATE_TILTED) if status is not None else None
             )
             self._attr_icon = window_icon(status)
             _LOGGER.debug(
-                "Updated binary sensor %s: is_on=%s window_status=%s",
+                "Updated binary sensor %s: is_on=%s",
                 self.entity_id,
                 self._attr_is_on,
-                status,
             )
         except Exception:
             _LOGGER.exception("Unexpected error updating %s", self.entity_id)
             self._wing_states = {}
-            self._window_status = None
             self._attr_is_on = None
             self._attr_icon = window_icon(None)
