@@ -31,7 +31,7 @@
       },
       "wing": {
         "title": "Vantail : {wing_name}",
-        "description": "Sélectionnez le type de capteur et les entités pour le vantail '{wing_name}'. Le capteur secondaire est requis pour tous les types sauf 'Capteur binaire simple'.",
+        "description": "Sélectionnez le type de capteur et les entités pour le vantail {wing_name}. Le capteur secondaire est requis pour tous les types sauf 'Capteur binaire simple'.",
         "data": {
           "sensor_type": "Type de capteur",
           "primary_entity": "Capteur principal (ouvert/fermé)",
@@ -65,7 +65,7 @@
       },
       "wing": {
         "title": "Vantail : {wing_name}",
-        "description": "Mettre à jour le type de capteur et les entités pour le vantail '{wing_name}'.",
+        "description": "Mettre à jour le type de capteur et les entités pour le vantail {wing_name}.",
         "data": {
           "sensor_type": "Type de capteur",
           "primary_entity": "Capteur principal (ouvert/fermé)",

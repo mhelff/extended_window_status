@@ -31,7 +31,7 @@
       },
       "wing": {
         "title": "Wing: {wing_name}",
-        "description": "Select the sensor type and entity(ies) for wing '{wing_name}'. The secondary sensor is required for all types except 'Simple binary sensor'.",
+        "description": "Select the sensor type and entity(ies) for wing {wing_name}. The secondary sensor is required for all types except 'Simple binary sensor'.",
         "data": {
           "sensor_type": "Sensor type",
           "primary_entity": "Primary sensor (open/closed)",
@@ -65,7 +65,7 @@
       },
       "wing": {
         "title": "Wing: {wing_name}",
-        "description": "Update the sensor type and entity(ies) for wing '{wing_name}'.",
+        "description": "Update the sensor type and entity(ies) for wing {wing_name}.",
         "data": {
           "sensor_type": "Sensor type",
           "primary_entity": "Primary sensor (open/closed)",
