@@ -108,7 +108,14 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     """Set up extended window status from a config entry."""
     _LOGGER.debug("Setting up config entry: %s", entry.entry_id)
     await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
+    # Reload the entry whenever options are updated so entities pick up the new config.
+    entry.async_on_unload(entry.add_update_listener(_async_update_listener))
     return True
+
+
+async def _async_update_listener(hass: HomeAssistant, entry: ConfigEntry) -> None:
+    """Reload config entry when options change."""
+    await hass.config_entries.async_reload(entry.entry_id)
 
 
 async def async_unload_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
