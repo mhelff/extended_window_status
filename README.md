@@ -11,15 +11,23 @@ Most window sensors only report open or closed. This integration adds:
 
 - **Tilt detection** — distinguishes fully open from tilted (gekippt)
 - **Multi-wing support** — up to 3 wings per window, each monitored independently
-- **Per-wing state attributes** — see exactly which wing is in which position
-- **Two entities per window** — a binary sensor (on/off) for automations and an
-  extended status sensor for detailed display
+- **Per-wing sensor entities** — each wing gets its own entity with history and automation support
+- **Three to five entities per window** — binary sensor, extended status sensor, and one sensor per wing
 
 ---
 
 ## Entities
 
-Each configured window produces two entities:
+Each configured window produces the following entities (example: 2-wing tilt window named *Fenster Bad*):
+
+| Entity | Type | Description |
+|--------|------|-------------|
+| `binary_sensor.fenster_bad` | Binary sensor | `on` = at least one wing open/tilted |
+| `sensor.fenster_bad_extended_status` | Sensor | Human-readable summary text |
+| `sensor.fenster_bad_left` | Sensor (ENUM) | State of the left wing |
+| `sensor.fenster_bad_right` | Sensor (ENUM) | State of the right wing |
+
+For 3-wing windows a `sensor.…_center` entity is added. Single-wing windows use `sensor.…_w1`.
 
 ### Binary Sensor (`binary_sensor.<name>`)
 
@@ -37,26 +45,32 @@ The state is a human-readable summary:
 | Situation | State example |
 |-----------|--------------|
 | All wings same state | `closed` / `open` / `tilted` (translated by HA) |
-| Wings differ, only non-closed shown | `left: tilted` |
+| Wings differ, only non-closed wings shown | `left: tilted` |
 | Multiple wings open/tilted | `left: open · right: tilted` |
+
+### Wing Sensors (`sensor.<name>_left`, `…_right`, `…_center`, `…_w1`)
+
+Each wing sensor shows the state of that individual wing:
+
+| State | Meaning |
+|-------|---------|
+| `closed` | Wing is fully closed |
+| `open` | Wing is fully open |
+| `tilted` | Wing is tilted (tilt-and-turn position) |
+
+Wing sensors have full **history recording**, can be used as **automation triggers**, and appear as independent entities on dashboards.
 
 ---
 
 ## Attributes
 
-Both entities expose the following extra state attributes:
+All entities expose the following extra state attributes:
 
 | Attribute | Type | Example | Description |
 |-----------|------|---------|-------------|
 | `window_type` | string | `tilt` | Window type: `simple`, `tilt`, or `skylight` |
 | `num_wings` | int | `2` | Number of configured wings |
 | `wings` | string | `left,right` | Comma-separated wing abbreviations |
-| `wing_left` | string | `closed` | State of the left wing |
-| `wing_right` | string | `tilted` | State of the right wing |
-| `wing_center` | string | `open` | State of the center wing (3-wing only) |
-| `wing_w1` | string | `open` | State of the single wing (1-wing only) |
-
-Wing state values: `closed`, `open`, `tilted`.
 
 Wing abbreviations by count:
 
@@ -110,16 +124,20 @@ the lower sensor as secondary.
 
 A 2-wing tilt window (`left` / `right`), both Shelly BLU sensors:
 
+**Attributes on binary sensor and extended status sensor:**
 ```
 window_type:  tilt
 num_wings:    2
 wings:        left,right
-wing_left:    closed
-wing_right:   tilted
 ```
 
-Binary sensor: `on` (at least one wing not closed)  
-Extended status sensor state: `right: tilted`
+**Entity states:**
+```
+binary_sensor.fenster_strasse          on       (right wing is tilted)
+sensor.fenster_strasse_extended_status right: tilted
+sensor.fenster_strasse_left            closed
+sensor.fenster_strasse_right           tilted
+```
 
 ---
 
