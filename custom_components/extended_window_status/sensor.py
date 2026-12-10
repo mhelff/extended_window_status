@@ -10,8 +10,8 @@ from homeassistant.helpers.entity_platform import AddEntitiesCallback
 from homeassistant.helpers.event import async_track_state_change_event
 from homeassistant.helpers.restore_state import RestoreEntity
 
-from .const import DOMAIN, MODE_ROTARY_TILT, STATE_CLOSED, STATE_OPEN, STATE_TILTED
-from .helpers import compute_window_state, window_icon
+from .const import DOMAIN, STATE_CLOSED, STATE_OPEN, STATE_TILTED
+from .helpers import compute_window_state, window_icon, wing_entity_ids
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -21,31 +21,19 @@ async def async_setup_entry(
 ) -> None:
     """Set up extended window sensor from a config entry."""
     _LOGGER.debug("Setting up extended window sensor for config entry: %s", entry.entry_id)
-
     data: dict[str, Any] = {**entry.data, **entry.options}
     name = data[CONF_NAME]
-    base_entity = data["base_entity"]
-    second_entity = data["second_entity"]
-    mode = data.get("mode", MODE_ROTARY_TILT)
-
-    unique_id_base = f"{base_entity}_{second_entity}_{mode}"
+    wings: list[dict] = data["wings"]
+    uid_base: str = data.get("_uid_base") or entry.entry_id
 
     async_add_entities(
-        [
-            ExtendedWindowStatus(
-                name=name,
-                unique_id_base=unique_id_base,
-                base_entity=base_entity,
-                second_entity=second_entity,
-                mode=mode,
-            )
-        ]
+        [ExtendedWindowStatus(name=name, uid_base=uid_base, wings=wings)]
     )
-    _LOGGER.debug("Added extended window sensor for %s", name)
+    _LOGGER.debug("Added extended window sensor for %s (%d wings)", name, len(wings))
 
 
 class ExtendedWindowStatus(SensorEntity, RestoreEntity):
-    """Enum sensor that shows the detailed open/closed/tilted state."""
+    """Enum sensor that shows the aggregated open/closed/tilted state."""
 
     _attr_has_entity_name = True
     _attr_translation_key = DOMAIN
@@ -53,37 +41,20 @@ class ExtendedWindowStatus(SensorEntity, RestoreEntity):
     _attr_options: ClassVar[list[str]] = [STATE_CLOSED, STATE_OPEN, STATE_TILTED]
     _attr_should_poll = False
 
-    def __init__(
-        self,
-        name: str,
-        unique_id_base: str,
-        base_entity: str,
-        second_entity: str,
-        mode: str,
-    ) -> None:
+    def __init__(self, name: str, uid_base: str, wings: list[dict]) -> None:
         """Initialize the sensor."""
-        self._base_entity = base_entity
-        self._second_entity = second_entity
-        self._mode = mode
+        self._wings = wings
         self._remove_listeners: list = []
 
-        self._attr_unique_id = f"{DOMAIN}_{unique_id_base}"
+        self._attr_unique_id = f"{DOMAIN}_{uid_base}"
         self._attr_device_info = DeviceInfo(
-            identifiers={(DOMAIN, unique_id_base)},
+            identifiers={(DOMAIN, uid_base)},
             name=name,
             manufacturer="Extended window status",
             model="Virtual window sensor",
         )
         self._attr_native_value: str | None = None
         self._attr_icon = window_icon(None)
-
-        _LOGGER.debug(
-            "Initialized sensor %s (mode=%s, base=%s, second=%s)",
-            self._attr_unique_id,
-            mode,
-            base_entity,
-            second_entity,
-        )
 
     async def async_added_to_hass(self) -> None:
         """Restore previous state and subscribe to source-entity changes."""
@@ -95,7 +66,7 @@ class ExtendedWindowStatus(SensorEntity, RestoreEntity):
         self._remove_listeners.append(
             async_track_state_change_event(
                 self.hass,
-                [self._base_entity, self._second_entity],
+                wing_entity_ids(self._wings),
                 self._async_state_changed,
             )
         )
@@ -110,20 +81,13 @@ class ExtendedWindowStatus(SensorEntity, RestoreEntity):
         await super().async_will_remove_from_hass()
 
     async def _async_state_changed(self, event: Event) -> None:
-        """Handle state change of a source entity."""
         await self._async_update_state()
         self.async_write_ha_state()
 
     async def _async_update_state(self) -> None:
-        """Recompute native_value via shared helper."""
         try:
             new_value = compute_window_state(
-                self.hass,
-                self._base_entity,
-                self._second_entity,
-                self._mode,
-                _LOGGER,
-                self.entity_id or self._attr_unique_id,
+                self.hass, self._wings, _LOGGER, self.entity_id or self._attr_unique_id
             )
             self._attr_native_value = new_value
             self._attr_icon = window_icon(new_value)

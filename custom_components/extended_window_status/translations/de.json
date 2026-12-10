@@ -3,29 +3,46 @@
     "step": {
       "user": {
         "title": "Erweiterter Fensterstatus",
-        "description": "Name für dieses Fenster vergeben und den binären Sensor (oder Boolean-Helfer) für den primären Offen/Geschlossen-Status auswählen.",
+        "description": "Name, Fenstertyp und Anzahl der Flügel konfigurieren.",
         "data": {
           "name": "Name",
-          "base_entity": "Primärer Offen/Geschlossen-Sensor"
+          "window_type": "Fenstertyp",
+          "num_wings": "Anzahl Flügel"
+        },
+        "data_description": {
+          "num_wings": "Einfache Fenster: 2–4 Flügel. Kipp-Fenster: 1–4 Flügel. Dachfenster: 1 Flügel."
         }
       },
-      "mode": {
-        "title": "Erkennungsmodus",
-        "description": "Auswählen, wie der Kippmodus erkannt wird.",
+      "wing": {
+        "title": "Flügel {num} von {total}",
+        "description": "Sensortyp und Entität(en) für diesen Flügel auswählen. Der zweite Sensor ist für alle Typen außer 'Einfacher Binär-Sensor' erforderlich.",
         "data": {
-          "mode": "Modus"
+          "sensor_type": "Sensortyp",
+          "primary_entity": "Primärer Sensor (Offen/Geschlossen)",
+          "secondary_entity": "Zweiter Sensor (Rotation oder zweiter Binär-Sensor)"
+        }
+      }
+    },
+    "selector": {
+      "window_type": {
+        "options": {
+          "simple": "Einfaches Fenster",
+          "tilt": "Kipp-Fenster",
+          "skylight": "Dachfenster"
         }
       },
-      "second_entity": {
-        "title": "Zweiter Sensor",
-        "description": "Zweiten Sensor zur Erkennung des Kippmodus auswählen.",
-        "data": {
-          "second_entity": "Zweiter Sensor"
+      "sensor_type": {
+        "options": {
+          "simple_binary": "Einfacher Binär-Sensor",
+          "rotary": "Binär-Sensor + Rotationswert",
+          "double_binary": "Zwei Binär-Sensoren (oben + unten)"
         }
       }
     },
     "error": {
       "name_empty": "Name darf nicht leer sein.",
+      "wings_out_of_range": "Anzahl der Flügel ist für diesen Fenstertyp ungültig.",
+      "secondary_required": "Für diesen Sensortyp ist ein zweiter Sensor erforderlich.",
       "unknown": "Unerwarteter Fehler. Bitte die Logs prüfen."
     },
     "abort": {
@@ -36,23 +53,30 @@
     "step": {
       "init": {
         "title": "Erweiterter Fensterstatus – Optionen",
-        "description": "Name, primären Sensor und Erkennungsmodus aktualisieren.",
+        "description": "Name, Fenstertyp und Anzahl der Flügel aktualisieren.",
         "data": {
           "name": "Name",
-          "base_entity": "Primärer Offen/Geschlossen-Sensor",
-          "mode": "Modus"
+          "window_type": "Fenstertyp",
+          "num_wings": "Anzahl Flügel"
+        },
+        "data_description": {
+          "num_wings": "Einfache Fenster: 2–4 Flügel. Kipp-Fenster: 1–4 Flügel. Dachfenster: 1 Flügel."
         }
       },
-      "second_entity": {
-        "title": "Zweiter Sensor",
-        "description": "Zweiten Sensor zur Erkennung des Kippmodus aktualisieren.",
+      "wing": {
+        "title": "Flügel {num} von {total}",
+        "description": "Sensortyp und Entität(en) für diesen Flügel aktualisieren.",
         "data": {
-          "second_entity": "Zweiter Sensor"
+          "sensor_type": "Sensortyp",
+          "primary_entity": "Primärer Sensor (Offen/Geschlossen)",
+          "secondary_entity": "Zweiter Sensor (Rotation oder zweiter Binär-Sensor)"
         }
       }
     },
     "error": {
       "name_empty": "Name darf nicht leer sein.",
+      "wings_out_of_range": "Anzahl der Flügel ist für diesen Fenstertyp ungültig.",
+      "secondary_required": "Für diesen Sensortyp ist ein zweiter Sensor erforderlich.",
       "unknown": "Unerwarteter Fehler. Bitte die Logs prüfen."
     }
   },

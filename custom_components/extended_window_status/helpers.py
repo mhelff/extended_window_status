@@ -4,7 +4,14 @@ from __future__ import annotations
 import logging
 from typing import TYPE_CHECKING
 
-from .const import MODE_ROTARY_TILT, STATE_CLOSED, STATE_OPEN, STATE_TILTED
+from .const import (
+    SENSOR_TYPE_DOUBLE,
+    SENSOR_TYPE_ROTARY,
+    SENSOR_TYPE_SIMPLE,
+    STATE_CLOSED,
+    STATE_OPEN,
+    STATE_TILTED,
+)
 
 if TYPE_CHECKING:
     from homeassistant.core import HomeAssistant
@@ -16,69 +23,96 @@ _ICON_MAP: dict[str, str] = {
 _ICON_DEFAULT = "mdi:window-closed"
 
 
-def compute_window_state(
+def compute_wing_state(
     hass: HomeAssistant,
-    base_entity: str,
-    second_entity: str,
-    mode: str,
+    wing: dict,
     logger: logging.Logger,
     caller_id: str,
 ) -> str | None:
-    """Derive closed/open/tilted from two source entity states.
+    """Compute closed/open/tilted for a single wing."""
+    sensor_type = wing["sensor_type"]
+    primary = wing["primary_entity"]
+    secondary = wing.get("secondary_entity")
 
-    Returns one of STATE_CLOSED, STATE_OPEN, STATE_TILTED, or None when the
-    state cannot be determined (unavailable / invalid source values).
-    """
-    base_state = hass.states.get(base_entity)
-    second_state = hass.states.get(second_entity)
-
-    if base_state is None or second_state is None:
-        logger.warning(
-            "Missing state for %s or %s — %s set unavailable",
-            base_entity,
-            second_entity,
-            caller_id,
-        )
+    primary_state = hass.states.get(primary)
+    if primary_state is None:
+        logger.warning("Missing state for %s — %s unavailable", primary, caller_id)
         return None
 
-    if mode == MODE_ROTARY_TILT:
-        base_on = base_state.state == "on"
-        try:
-            rotation = float(second_state.state)
-        except (ValueError, TypeError):
-            logger.error(
-                "Invalid rotation value '%s' for %s",
-                second_state.state,
-                second_entity,
-            )
-            return None
+    if sensor_type == SENSOR_TYPE_SIMPLE:
+        return STATE_OPEN if primary_state.state == "on" else STATE_CLOSED
 
+    if sensor_type == SENSOR_TYPE_ROTARY:
+        if not secondary:
+            logger.error("No secondary entity for rotary wing in %s", caller_id)
+            return None
+        sec_state = hass.states.get(secondary)
+        if sec_state is None:
+            logger.warning("Missing state for %s — %s unavailable", secondary, caller_id)
+            return None
+        base_on = primary_state.state == "on"
+        try:
+            rotation = float(sec_state.state)
+        except (ValueError, TypeError):
+            logger.error("Invalid rotation value '%s' for %s", sec_state.state, secondary)
+            return None
         if not base_on:
             return STATE_CLOSED
-        if rotation == 0:
-            return STATE_OPEN
-        if rotation > 0:
-            return STATE_TILTED
-        return None
+        return STATE_TILTED if rotation > 0 else STATE_OPEN
 
-    else:  # MODE_BINARY_TILT
-        first_on = base_state.state == "on"
-        second_on = second_state.state == "on"
-
-        if not first_on and not second_on:
+    if sensor_type == SENSOR_TYPE_DOUBLE:
+        if not secondary:
+            logger.error("No secondary entity for double-binary wing in %s", caller_id)
+            return None
+        sec_state = hass.states.get(secondary)
+        if sec_state is None:
+            logger.warning("Missing state for %s — %s unavailable", secondary, caller_id)
+            return None
+        upper_on = primary_state.state == "on"
+        lower_on = sec_state.state == "on"
+        if not upper_on and not lower_on:
             return STATE_CLOSED
-        if first_on and second_on:
+        if upper_on and lower_on:
             return STATE_OPEN
-        if not first_on and second_on:
+        if not upper_on and lower_on:
             return STATE_TILTED
-        # first_on=True, second_on=False — physically impossible for this sensor layout
         logger.warning(
-            "Invalid state combination for %s: first_on=%s, second_on=%s",
-            caller_id,
-            first_on,
-            second_on,
+            "Invalid state for %s: upper=%s lower=%s", caller_id, upper_on, lower_on
         )
         return None
+
+    logger.error("Unknown sensor_type '%s' in %s", sensor_type, caller_id)
+    return None
+
+
+def compute_window_state(
+    hass: HomeAssistant,
+    wings: list[dict],
+    logger: logging.Logger,
+    caller_id: str,
+) -> str | None:
+    """Aggregate states across all wings: open > tilted > closed."""
+    states = [compute_wing_state(hass, w, logger, caller_id) for w in wings]
+    if any(s == STATE_OPEN for s in states):
+        return STATE_OPEN
+    if any(s == STATE_TILTED for s in states):
+        return STATE_TILTED
+    if all(s is None for s in states):
+        return None
+    # At least one closed, rest None → treat as closed
+    if all(s in (STATE_CLOSED, None) for s in states):
+        return STATE_CLOSED
+    return None
+
+
+def wing_entity_ids(wings: list[dict]) -> list[str]:
+    """Return all tracked entity IDs across all wings."""
+    ids: list[str] = []
+    for wing in wings:
+        ids.append(wing["primary_entity"])
+        if sec := wing.get("secondary_entity"):
+            ids.append(sec)
+    return ids
 
 
 def window_icon(state: str | None) -> str:

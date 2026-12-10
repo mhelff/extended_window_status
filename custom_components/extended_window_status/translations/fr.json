@@ -3,29 +3,46 @@
     "step": {
       "user": {
         "title": "Statut de fenêtre étendu",
-        "description": "Saisissez un nom pour cette fenêtre et sélectionnez le capteur binaire (ou helper booléen) pour l'état ouvert/fermé principal.",
+        "description": "Configurez le nom de la fenêtre, le type et le nombre de vantaux.",
         "data": {
           "name": "Nom",
-          "base_entity": "Capteur ouvert/fermé principal"
+          "window_type": "Type de fenêtre",
+          "num_wings": "Nombre de vantaux"
+        },
+        "data_description": {
+          "num_wings": "Fenêtres simples : 2–4 vantaux. Fenêtres oscillo-battantes : 1–4 vantaux. Fenêtres de toit : 1 vantail."
         }
       },
-      "mode": {
-        "title": "Mode de détection",
-        "description": "Sélectionnez comment l'état incliné est détecté.",
+      "wing": {
+        "title": "Vantail {num} sur {total}",
+        "description": "Sélectionnez le type de capteur et les entités pour ce vantail. Le capteur secondaire est requis pour tous les types sauf 'Capteur binaire simple'.",
         "data": {
-          "mode": "Mode"
+          "sensor_type": "Type de capteur",
+          "primary_entity": "Capteur principal (ouvert/fermé)",
+          "secondary_entity": "Capteur secondaire (rotation ou deuxième binaire)"
+        }
+      }
+    },
+    "selector": {
+      "window_type": {
+        "options": {
+          "simple": "Fenêtre simple",
+          "tilt": "Fenêtre oscillo-battante",
+          "skylight": "Fenêtre de toit"
         }
       },
-      "second_entity": {
-        "title": "Deuxième capteur",
-        "description": "Sélectionnez le deuxième capteur pour détecter l'état incliné.",
-        "data": {
-          "second_entity": "Deuxième capteur"
+      "sensor_type": {
+        "options": {
+          "simple_binary": "Capteur binaire simple",
+          "rotary": "Capteur binaire + valeur de rotation",
+          "double_binary": "Deux capteurs binaires (haut + bas)"
         }
       }
     },
     "error": {
       "name_empty": "Le nom ne peut pas être vide.",
+      "wings_out_of_range": "Le nombre de vantaux n'est pas valide pour ce type de fenêtre.",
+      "secondary_required": "Un capteur secondaire est requis pour ce type de capteur.",
       "unknown": "Erreur inattendue. Veuillez vérifier les journaux."
     },
     "abort": {
@@ -36,23 +53,30 @@
     "step": {
       "init": {
         "title": "Options – Statut de fenêtre étendu",
-        "description": "Mettre à jour le nom, le capteur principal et le mode de détection.",
+        "description": "Mettre à jour le nom, le type de fenêtre et le nombre de vantaux.",
         "data": {
           "name": "Nom",
-          "base_entity": "Capteur ouvert/fermé principal",
-          "mode": "Mode"
+          "window_type": "Type de fenêtre",
+          "num_wings": "Nombre de vantaux"
+        },
+        "data_description": {
+          "num_wings": "Fenêtres simples : 2–4 vantaux. Fenêtres oscillo-battantes : 1–4 vantaux. Fenêtres de toit : 1 vantail."
         }
       },
-      "second_entity": {
-        "title": "Deuxième capteur",
-        "description": "Mettre à jour le deuxième capteur pour l'état incliné.",
+      "wing": {
+        "title": "Vantail {num} sur {total}",
+        "description": "Mettre à jour le type de capteur et les entités pour ce vantail.",
         "data": {
-          "second_entity": "Deuxième capteur"
+          "sensor_type": "Type de capteur",
+          "primary_entity": "Capteur principal (ouvert/fermé)",
+          "secondary_entity": "Capteur secondaire (rotation ou deuxième binaire)"
         }
       }
     },
     "error": {
       "name_empty": "Le nom ne peut pas être vide.",
+      "wings_out_of_range": "Le nombre de vantaux n'est pas valide pour ce type de fenêtre.",
+      "secondary_required": "Un capteur secondaire est requis pour ce type de capteur.",
       "unknown": "Erreur inattendue. Veuillez vérifier les journaux."
     }
   },

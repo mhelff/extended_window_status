@@ -5,6 +5,13 @@ from homeassistant.const import CONF_NAME, Platform
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers.device_registry import async_get as async_get_device_registry
 
+from .const import (
+    MODE_ROTARY_TILT,
+    SENSOR_TYPE_DOUBLE,
+    SENSOR_TYPE_ROTARY,
+    WINDOW_TYPE_TILT,
+)
+
 _LOGGER = logging.getLogger(__name__)
 
 PLATFORMS: list[Platform] = [Platform.BINARY_SENSOR, Platform.SENSOR]
@@ -14,9 +21,7 @@ async def async_migrate_entry(hass: HomeAssistant, config_entry: ConfigEntry) ->
     """Migrate config entries to the current version."""
 
     if config_entry.version == 1:
-        _LOGGER.info(
-            "Migrating config entry %s from version 1 to 2", config_entry.entry_id
-        )
+        _LOGGER.info("Migrating %s: v1 → v4", config_entry.entry_id)
         new_data = dict(config_entry.data)
         dr = async_get_device_registry(hass)
 
@@ -25,39 +30,41 @@ async def async_migrate_entry(hass: HomeAssistant, config_entry: ConfigEntry) ->
             device = dr.async_get(device_id)
             if device:
                 new_data[CONF_NAME] = device.name_by_user or device.name or "Window"
-                # Detach this config entry from the physical device so it no
-                # longer appears as an empty card on the integration page.
                 dr.async_update_device(
                     device_id, remove_config_entry_id=config_entry.entry_id
                 )
 
         if CONF_NAME not in new_data:
-            new_data[CONF_NAME] = new_data.get("device_name", "Window")
-        new_data.pop("device_name", None)
+            new_data[CONF_NAME] = new_data.pop("device_name", "Window")
+        else:
+            new_data.pop("device_name", None)
 
-        hass.config_entries.async_update_entry(
-            config_entry, data=new_data, version=3
-        )
-        _LOGGER.info(
-            "Migration of %s to v3 complete, name=%s",
-            config_entry.entry_id,
-            new_data[CONF_NAME],
-        )
+        base_entity = new_data.pop("base_entity", "")
+        second_entity = new_data.pop("second_entity", "")
+        mode = new_data.pop("mode", MODE_ROTARY_TILT)
+        sensor_type = SENSOR_TYPE_ROTARY if mode == MODE_ROTARY_TILT else SENSOR_TYPE_DOUBLE
+
+        new_data["window_type"] = WINDOW_TYPE_TILT
+        new_data["wings"] = [
+            {
+                "sensor_type": sensor_type,
+                "primary_entity": base_entity,
+                "secondary_entity": second_entity,
+            }
+        ]
+        # Preserve old unique_id format so entity registry entries survive
+        new_data["_uid_base"] = f"{base_entity}_{second_entity}_{mode}"
+
+        hass.config_entries.async_update_entry(config_entry, data=new_data, version=4)
+        _LOGGER.info("Migration %s → v4 done, name=%s", config_entry.entry_id, new_data[CONF_NAME])
         return True
 
-    if config_entry.version == 2:
-        _LOGGER.info(
-            "Migrating config entry %s from version 2 to 3", config_entry.entry_id
-        )
-        # V2 entries already have the correct data layout but the physical
-        # Shelly/BTHome device may still list this config entry in its
-        # config_entries because V1 attached to it via DeviceInfo(identifiers=
-        # shelly_device.identifiers).  Reconstruct the old device_id from the
-        # base_entity and clean up the stale association.
+    if config_entry.version in (2, 3):
+        _LOGGER.info("Migrating %s: v%d → v4", config_entry.entry_id, config_entry.version)
+        new_data = dict(config_entry.data)
         dr = async_get_device_registry(hass)
 
-        # Find any device that (a) is linked to this config entry AND
-        # (b) is NOT the virtual "Extended window status" device we own.
+        # Clean up stale physical-device associations (from v1 attachment)
         for device in dr.devices.get_devices_for_config_entry_id(config_entry.entry_id):
             is_ours = any(
                 identifier[0] == "extended_window_status"
@@ -65,7 +72,7 @@ async def async_migrate_entry(hass: HomeAssistant, config_entry: ConfigEntry) ->
             )
             if not is_ours:
                 _LOGGER.info(
-                    "Removing stale config-entry link from physical device %s (%s)",
+                    "Removing stale config-entry link from %s (%s)",
                     device.id,
                     device.name,
                 )
@@ -73,8 +80,25 @@ async def async_migrate_entry(hass: HomeAssistant, config_entry: ConfigEntry) ->
                     device.id, remove_config_entry_id=config_entry.entry_id
                 )
 
-        hass.config_entries.async_update_entry(config_entry, version=3)
-        _LOGGER.info("Migration of %s to v3 complete", config_entry.entry_id)
+        # Convert flat V3 layout → new wings list
+        base_entity = new_data.pop("base_entity", "")
+        second_entity = new_data.pop("second_entity", "")
+        mode = new_data.pop("mode", MODE_ROTARY_TILT)
+        sensor_type = SENSOR_TYPE_ROTARY if mode == MODE_ROTARY_TILT else SENSOR_TYPE_DOUBLE
+
+        new_data["window_type"] = WINDOW_TYPE_TILT
+        new_data["wings"] = [
+            {
+                "sensor_type": sensor_type,
+                "primary_entity": base_entity,
+                "secondary_entity": second_entity,
+            }
+        ]
+        new_data["_uid_base"] = f"{base_entity}_{second_entity}_{mode}"
+        new_data.pop("device_name", None)
+
+        hass.config_entries.async_update_entry(config_entry, data=new_data, version=4)
+        _LOGGER.info("Migration %s → v4 done", config_entry.entry_id)
         return True
 
     return True
