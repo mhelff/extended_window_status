@@ -45,10 +45,7 @@ def _num_wings_options(window_type: str) -> list[dict]:
 
 
 def _sensor_type_options(window_type: str) -> list[dict]:
-    return [
-        {"label": st, "value": st, "translation_key": st}
-        for st in SENSOR_TYPES_FOR[window_type]
-    ]
+    return [{"label": st, "value": st} for st in SENSOR_TYPES_FOR[window_type]]
 
 
 # ---------------------------------------------------------------------------
@@ -108,9 +105,9 @@ class ExtendedWindowStatusConfigFlow(ConfigFlow, domain=DOMAIN):
                     {
                         "select": {
                             "options": [
-                                {"label": "simple", "value": WINDOW_TYPE_SIMPLE, "translation_key": WINDOW_TYPE_SIMPLE},
-                                {"label": "tilt", "value": WINDOW_TYPE_TILT, "translation_key": WINDOW_TYPE_TILT},
-                                {"label": "skylight", "value": WINDOW_TYPE_SKYLIGHT, "translation_key": WINDOW_TYPE_SKYLIGHT},
+                                {"label": "simple", "value": WINDOW_TYPE_SIMPLE},
+                                {"label": "tilt", "value": WINDOW_TYPE_TILT},
+                                {"label": "skylight", "value": WINDOW_TYPE_SKYLIGHT},
                             ],
                             "translation_key": "window_type",
                         }
@@ -193,7 +190,7 @@ class ExtendedWindowStatusConfigFlow(ConfigFlow, domain=DOMAIN):
                     {
                         "select": {
                             "options": [
-                                {"label": st, "value": st, "translation_key": st}
+                                {"label": st, "value": st}
                                 for st in SENSOR_TYPES_FOR[window_type]
                             ],
                             "translation_key": "sensor_type",

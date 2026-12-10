@@ -1,4 +1,20 @@
 {
+  "selector": {
+    "window_type": {
+      "options": {
+        "simple": "Einfaches Fenster",
+        "tilt": "Kipp-Fenster",
+        "skylight": "Dachfenster"
+      }
+    },
+    "sensor_type": {
+      "options": {
+        "simple_binary": "Einfacher Binär-Sensor",
+        "rotary": "Binär-Sensor + Rotationswert",
+        "double_binary": "Zwei Binär-Sensoren (oben + unten)"
+      }
+    }
+  },
   "config": {
     "step": {
       "user": {
@@ -20,22 +36,6 @@
           "sensor_type": "Sensortyp",
           "primary_entity": "Primärer Sensor (Offen/Geschlossen)",
           "secondary_entity": "Zweiter Sensor (Rotation oder zweiter Binär-Sensor)"
-        }
-      }
-    },
-    "selector": {
-      "window_type": {
-        "options": {
-          "simple": "Einfaches Fenster",
-          "tilt": "Kipp-Fenster",
-          "skylight": "Dachfenster"
-        }
-      },
-      "sensor_type": {
-        "options": {
-          "simple_binary": "Einfacher Binär-Sensor",
-          "rotary": "Binär-Sensor + Rotationswert",
-          "double_binary": "Zwei Binär-Sensoren (oben + unten)"
         }
       }
     },

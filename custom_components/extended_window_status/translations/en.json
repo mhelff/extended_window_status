@@ -1,4 +1,20 @@
 {
+  "selector": {
+    "window_type": {
+      "options": {
+        "simple": "Simple window",
+        "tilt": "Tilt window",
+        "skylight": "Skylight / roof window"
+      }
+    },
+    "sensor_type": {
+      "options": {
+        "simple_binary": "Simple binary sensor",
+        "rotary": "Binary sensor + rotation value",
+        "double_binary": "Two binary sensors (upper + lower)"
+      }
+    }
+  },
   "config": {
     "step": {
       "user": {
@@ -20,22 +36,6 @@
           "sensor_type": "Sensor type",
           "primary_entity": "Primary sensor (open/closed)",
           "secondary_entity": "Secondary sensor (rotation or second binary)"
-        }
-      }
-    },
-    "selector": {
-      "window_type": {
-        "options": {
-          "simple": "Simple window",
-          "tilt": "Tilt window",
-          "skylight": "Skylight / roof window"
-        }
-      },
-      "sensor_type": {
-        "options": {
-          "simple_binary": "Simple binary sensor",
-          "rotary": "Binary sensor + rotation value",
-          "double_binary": "Two binary sensors (upper + lower)"
         }
       }
     },
