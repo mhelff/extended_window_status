@@ -14,7 +14,13 @@ from homeassistant.helpers.event import async_track_state_change_event
 from homeassistant.helpers.restore_state import RestoreEntity
 
 from .const import DOMAIN, STATE_CLOSED, STATE_OPEN, STATE_TILTED, WING_NAMES
-from .helpers import compute_window_state, window_icon, wing_entity_ids
+from .helpers import (
+    compute_enum_state,
+    compute_window_state,
+    enum_icon,
+    window_icon,
+    wing_entity_ids,
+)
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -50,7 +56,11 @@ async def async_setup_entry(
 
 
 class ExtendedWindowBinarySensor(BinarySensorEntity, RestoreEntity):
-    """Binary sensor: ON when at least one wing is open or tilted."""
+    """Binary sensor: ON when at least one wing is open or tilted.
+
+    The icon mirrors the extended status sensor — it reflects the exact
+    combination of wing states rather than a generic open/closed icon.
+    """
 
     _attr_has_entity_name = True
     _attr_name = None
@@ -95,8 +105,12 @@ class ExtendedWindowBinarySensor(BinarySensorEntity, RestoreEntity):
         last = await self.async_get_last_state()
         if last:
             self._attr_is_on = last.state == "on"
-            # Derive icon from binary on/off — window_status attribute no longer exists
-            self._attr_icon = window_icon(STATE_OPEN if last.state == "on" else STATE_CLOSED)
+            # Restore icon from last attributes if available, otherwise derive from on/off.
+            last_icon = last.attributes.get("icon")
+            if last_icon and last_icon.startswith("extwindow:"):
+                self._attr_icon = last_icon
+            else:
+                self._attr_icon = window_icon(STATE_OPEN if last.state == "on" else STATE_CLOSED)
         self._remove_listeners.append(
             async_track_state_change_event(
                 self.hass,
@@ -104,8 +118,6 @@ class ExtendedWindowBinarySensor(BinarySensorEntity, RestoreEntity):
                 self._async_state_changed,
             )
         )
-        # Only recalculate immediately if all source entities are already loaded.
-        # Otherwise keep the restored state until listeners fire.
         if all(self.hass.states.get(e) is not None for e in wing_entity_ids(self._wings)):
             await self._async_update_state()
         _LOGGER.debug("Set up state change listeners for %s", self.entity_id)
@@ -122,9 +134,8 @@ class ExtendedWindowBinarySensor(BinarySensorEntity, RestoreEntity):
 
     async def _async_update_state(self) -> None:
         try:
-            status = compute_window_state(
-                self.hass, self._wings, _LOGGER, self.entity_id or self._attr_unique_id
-            )
+            caller = self.entity_id or self._attr_unique_id
+            status = compute_window_state(self.hass, self._wings, _LOGGER, caller)
             if status is None:
                 self._attr_available = False
                 self._attr_is_on = None
@@ -132,8 +143,16 @@ class ExtendedWindowBinarySensor(BinarySensorEntity, RestoreEntity):
             else:
                 self._attr_available = True
                 self._attr_is_on = status in (STATE_OPEN, STATE_TILTED)
-                self._attr_icon = window_icon(status)
-            _LOGGER.debug("Updated binary sensor %s: is_on=%s available=%s", self.entity_id, self._attr_is_on, self._attr_available)
+                # Use the full compound ENUM key for the icon so the binary sensor
+                # shows the same state-specific icon as the extended status sensor.
+                enum_state = compute_enum_state(
+                    self.hass, self._wings, self._wing_names, _LOGGER, caller
+                )
+                self._attr_icon = enum_icon(enum_state, self._window_type)
+            _LOGGER.debug(
+                "Updated binary sensor %s: is_on=%s available=%s",
+                self.entity_id, self._attr_is_on, self._attr_available,
+            )
         except Exception:
             _LOGGER.exception("Unexpected error updating %s", self.entity_id)
             self._attr_available = False
