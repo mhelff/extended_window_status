@@ -9,6 +9,8 @@ state for windows and sliding doors with one or more independently monitored win
 
 Most window sensors only report open or closed. This integration adds:
 
+- **Fewer entities on dashboards** — one virtual device per window, no matter how many physical sensors are behind it, with a single human-readable status instead of raw sensor states
+- **Natural status display** — instead of "sensor A: on, sensor B: off" you see "Right tilted" or "Left open, center closed"
 - **Tilt detection** — distinguishes fully open from tilted (gekippt)
 - **Multi-wing support** — up to 3 wings per window, each monitored independently
 - **Sliding door support** — 2-panel sliding doors with per-panel binary sensors
