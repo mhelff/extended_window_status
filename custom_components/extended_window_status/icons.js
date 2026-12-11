@@ -37,7 +37,16 @@ const ICONS = {
   "left-tilted_center-open_right-open": "M1 3h22v17H1z M2.5 5v13H8V5z M9.25 5v13h5.5V5z M16 5v13h5.5V5z M0 20h24v2H0z M3.9 9.5 L6.6 9.5 L7.25 17 L3.25 17Z M4.81 10.5 L4.34 16 L6.16 16 L5.69 10.5Z M9.25 5 L11.85 7 L11.85 16 L9.25 18Z M18.9 7 L21.5 5 L21.5 18 L18.9 16Z",
   "left-tilted_center-open_right-tilted": "M1 3h22v17H1z M2.5 5v13H8V5z M9.25 5v13h5.5V5z M16 5v13h5.5V5z M0 20h24v2H0z M3.9 9.5 L6.6 9.5 L7.25 17 L3.25 17Z M4.81 10.5 L4.34 16 L6.16 16 L5.69 10.5Z M9.25 5 L11.85 7 L11.85 16 L9.25 18Z M17.4 9.5 L20.1 9.5 L20.75 17 L16.75 17Z M18.31 10.5 L17.84 16 L19.66 16 L19.19 10.5Z",
   "left-tilted_center-tilted_right-closed": "M1 3h22v17H1z M2.5 5v13H8V5z M9.25 5v13h5.5V5z M16 5v13h5.5V5z M0 20h24v2H0z M3.9 9.5 L6.6 9.5 L7.25 17 L3.25 17Z M4.81 10.5 L4.34 16 L6.16 16 L5.69 10.5Z M10.65 9.5 L13.35 9.5 L14 17 L10 17Z M11.56 10.5 L11.09 16 L12.91 16 L12.44 10.5Z M16.75 6 L20.75 6 L20.75 17 L16.75 17Z M17.75 7 L17.75 16 L19.75 16 L19.75 7Z",
-  "left-tilted_center-tilted_right-open": "M1 3h22v17H1z M2.5 5v13H8V5z M9.25 5v13h5.5V5z M16 5v13h5.5V5z M0 20h24v2H0z M3.9 9.5 L6.6 9.5 L7.25 17 L3.25 17Z M4.81 10.5 L4.34 16 L6.16 16 L5.69 10.5Z M10.65 9.5 L13.35 9.5 L14 17 L10 17Z M11.56 10.5 L11.09 16 L12.91 16 L12.44 10.5Z M18.9 7 L21.5 5 L21.5 18 L18.9 16Z",
+  // --- Sliding door icons ---
+  // Even-odd fill rule: outer frame → panel holes → panel borders → glass holes → sill.
+  // Closed: both panels side by side.
+  // Left-open: left panel slid right, gap on left, stacked panels on right.
+  // Right-open: mirror.
+  // Open: both panels stacked in centre, gaps on both sides.
+  "sliding-closed": "M2 3h20v17H2z M3 5h8v13H3z M4 6h6v11H4z M5 7h4v9H5z M13 5h8v13H13z M14 6h6v11H14z M15 7h4v9H15z M0 20h24v2H0z",
+  "sliding-left-open": "M2 3h20v17H2z M3 5h6v13H3z M13 5h8v13H13z M14 6h6v11H14z M15 7h4v9H15z M0 20h24v2H0z",
+  "sliding-right-open": "M2 3h20v17H2z M3 5h8v13H3z M4 6h6v11H4z M5 7h4v9H5z M15 5h6v13H15z M0 20h24v2H0z",
+  "sliding-open": "M2 3h20v17H2z M3 5h6v13H3z M15 5h6v13H15z M0 20h24v2H0z",
   "left-tilted_center-tilted_right-tilted": "M1 3h22v17H1z M2.5 5v13H8V5z M9.25 5v13h5.5V5z M16 5v13h5.5V5z M0 20h24v2H0z M3.9 9.5 L6.6 9.5 L7.25 17 L3.25 17Z M4.81 10.5 L4.34 16 L6.16 16 L5.69 10.5Z M10.65 9.5 L13.35 9.5 L14 17 L10 17Z M11.56 10.5 L11.09 16 L12.91 16 L12.44 10.5Z M17.4 9.5 L20.1 9.5 L20.75 17 L16.75 17Z M18.31 10.5 L17.84 16 L19.66 16 L19.19 10.5Z",
   "left-tilted_right-closed": "M2 3h20v17H2z M4 5v13h7.25V5z M12.75 5v13H20V5z M0 20h24v2H0z M5.8 9.5H9.45L10.25 17H5Z M6.92 10.75L6.375 15.75H8.875L8.32 10.75Z M13.75 6H19v11h-5.25z M15 7.25v8.5h2.75V7.25z",
   "left-tilted_right-open": "M2 3h20v17H2z M4 5v13h7.25V5z M12.75 5v13H20V5z M0 20h24v2H0z M5.8 9.5H9.45L10.25 17H5Z M6.92 10.75L6.375 15.75H8.875L8.32 10.75Z M20 5V18L16.5 16V7Z M18.9 6.8L17.5 7.6V15.4L18.9 16.2Z",

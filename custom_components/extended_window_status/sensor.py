@@ -117,7 +117,7 @@ class ExtendedWindowStatus(SensorEntity, RestoreEntity):
         last = await self.async_get_last_state()
         if last and last.state in self._attr_options:
             self._attr_native_value = last.state
-            self._attr_icon = enum_icon(last.state)   # compound key needs enum_icon
+            self._attr_icon = enum_icon(last.state, self._window_type)
         self._remove_listeners.append(
             async_track_state_change_event(
                 self.hass, wing_entity_ids(self._wings), self._async_state_changed
@@ -151,7 +151,7 @@ class ExtendedWindowStatus(SensorEntity, RestoreEntity):
             else:
                 self._attr_available = True
                 self._attr_native_value = enum_state
-                self._attr_icon = enum_icon(enum_state)
+                self._attr_icon = enum_icon(enum_state, self._window_type)
         except Exception:
             _LOGGER.exception("Unexpected error updating %s", self.entity_id)
             self._attr_available = False

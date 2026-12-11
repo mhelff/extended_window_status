@@ -4,7 +4,8 @@
       "options": {
         "simple": "Einfaches Fenster",
         "tilt": "Kipp-Fenster",
-        "skylight": "Dachfenster"
+        "skylight": "Dachfenster",
+        "sliding": "Schiebetür"
       }
     },
     "sensor_type": {

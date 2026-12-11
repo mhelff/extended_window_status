@@ -4,7 +4,8 @@
       "options": {
         "simple": "Simple window",
         "tilt": "Tilt window",
-        "skylight": "Skylight / roof window"
+        "skylight": "Skylight / roof window",
+        "sliding": "Sliding door"
       }
     },
     "sensor_type": {

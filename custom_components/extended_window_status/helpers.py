@@ -14,6 +14,7 @@ from .const import (
     STATE_CLOSED,
     STATE_OPEN,
     STATE_TILTED,
+    WINDOW_TYPE_SLIDING,
 )
 
 if TYPE_CHECKING:
@@ -173,8 +174,26 @@ def window_icon(state: str | None) -> str:
     return _ICON_MAP.get(state or "", _ICON_DEFAULT)
 
 
-def enum_icon(enum_key: str | None) -> str:
-    """Return the extwindow icon for an ENUM state key (status / wing sensors)."""
+# Sliding-door icons map compound ENUM keys to dedicated sliding icons.
+_SLIDING_ICON_MAP: dict[str, str] = {
+    "left-closed_right-closed": "sliding-closed",
+    "left-open_right-closed":   "sliding-left-open",
+    "left-closed_right-open":   "sliding-right-open",
+    "left-open_right-open":     "sliding-open",
+    STATE_CLOSED: "sliding-closed",
+    STATE_OPEN:   "sliding-open",
+}
+
+
+def enum_icon(enum_key: str | None, window_type: str | None = None) -> str:
+    """Return the extwindow icon for an ENUM state key.
+
+    For sliding doors a dedicated set of icons is used so the sensor icon
+    looks like a sliding door instead of a hinged window.
+    """
+    if window_type == WINDOW_TYPE_SLIDING:
+        icon = _SLIDING_ICON_MAP.get(enum_key or "", "sliding-closed")
+        return f"extwindow:{icon}"
     if not enum_key:
         return "extwindow:closed"
     return f"extwindow:{enum_key}"

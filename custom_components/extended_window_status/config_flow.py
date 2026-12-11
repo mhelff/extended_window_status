@@ -20,6 +20,7 @@ from .const import (
     SENSOR_TYPES_FOR,
     WINDOW_TYPE_SIMPLE,
     WINDOW_TYPE_SKYLIGHT,
+    WINDOW_TYPE_SLIDING,
     WINDOW_TYPE_TILT,
     WING_NAMES,
     WINGS_MAX,
@@ -75,6 +76,16 @@ class ExtendedWindowStatusConfigFlow(ConfigFlow, domain=DOMAIN):
 
             if not name:
                 errors[CONF_NAME] = "name_empty"
+            elif window_type == WINDOW_TYPE_SLIDING:
+                # Sliding doors always have exactly 2 panels — skip num_wings validation.
+                self._temp_data: dict[str, Any] = {
+                    CONF_NAME: name,
+                    "window_type": window_type,
+                    "num_wings": 2,
+                    "wings": [],
+                    "current_wing": 0,
+                }
+                return await self.async_step_wing()
             elif not (WINGS_MIN[window_type] <= num_wings <= WINGS_MAX[window_type]):
                 errors["num_wings"] = "wings_out_of_range"
             else:
@@ -109,6 +120,7 @@ class ExtendedWindowStatusConfigFlow(ConfigFlow, domain=DOMAIN):
                                 {"label": "simple", "value": WINDOW_TYPE_SIMPLE},
                                 {"label": "tilt", "value": WINDOW_TYPE_TILT},
                                 {"label": "skylight", "value": WINDOW_TYPE_SKYLIGHT},
+                                {"label": "sliding", "value": WINDOW_TYPE_SLIDING},
                             ],
                             "translation_key": "window_type",
                         }
@@ -258,6 +270,17 @@ class ExtendedWindowStatusOptionsFlow(OptionsFlow):
 
             if not name:
                 errors[CONF_NAME] = "name_empty"
+            elif window_type == WINDOW_TYPE_SLIDING:
+                # Sliding doors always have exactly 2 panels.
+                self._temp_data: dict[str, Any] = {
+                    CONF_NAME: name,
+                    "window_type": window_type,
+                    "num_wings": 2,
+                    "wings": [],
+                    "current_wing": 0,
+                    "existing_wings": existing_wings,
+                }
+                return await self.async_step_wing()
             elif not (WINGS_MIN[window_type] <= num_wings <= WINGS_MAX[window_type]):
                 errors["num_wings"] = "wings_out_of_range"
             else:

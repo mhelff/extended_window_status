@@ -4,17 +4,20 @@ DOMAIN = "extended_window_status"
 WINDOW_TYPE_SIMPLE = "simple"
 WINDOW_TYPE_TILT = "tilt"
 WINDOW_TYPE_SKYLIGHT = "skylight"
+WINDOW_TYPE_SLIDING = "sliding"
 
 # Wings per type
 WINGS_MIN: dict[str, int] = {
     WINDOW_TYPE_SIMPLE: 2,
     WINDOW_TYPE_TILT: 1,
     WINDOW_TYPE_SKYLIGHT: 1,
+    WINDOW_TYPE_SLIDING: 2,
 }
 WINGS_MAX: dict[str, int] = {
     WINDOW_TYPE_SIMPLE: 3,
     WINDOW_TYPE_TILT: 3,
     WINDOW_TYPE_SKYLIGHT: 1,
+    WINDOW_TYPE_SLIDING: 2,
 }
 
 # Wing names by count — English abbreviations
@@ -34,6 +37,7 @@ SENSOR_TYPES_FOR: dict[str, list[str]] = {
     WINDOW_TYPE_SIMPLE: [SENSOR_TYPE_SIMPLE, SENSOR_TYPE_ROTARY],
     WINDOW_TYPE_TILT: [SENSOR_TYPE_DOUBLE, SENSOR_TYPE_ROTARY],
     WINDOW_TYPE_SKYLIGHT: [SENSOR_TYPE_SIMPLE, SENSOR_TYPE_ROTARY],
+    WINDOW_TYPE_SLIDING: [SENSOR_TYPE_SIMPLE],
 }
 
 # State keys

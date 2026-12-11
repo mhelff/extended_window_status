@@ -4,7 +4,8 @@
       "options": {
         "simple": "Fenêtre simple",
         "tilt": "Fenêtre oscillo-battante",
-        "skylight": "Fenêtre de toit"
+        "skylight": "Fenêtre de toit",
+        "sliding": "Porte coulissante"
       }
     },
     "sensor_type": {
