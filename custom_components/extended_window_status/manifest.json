@@ -5,9 +5,9 @@
     "config_flow": true,
     "dependencies": ["frontend", "http"],
     "documentation": "https://github.com/mhelff/extended_window_status",
-    "integration_type": "helper",
+    "integration_type": "hub",
     "iot_class": "calculated",
     "issue_tracker": "https://github.com/mhelff/extended_window_status/issues",
     "requirements": [],
-    "version": "0.9.3"
+    "version": "0.9.4"
 }
