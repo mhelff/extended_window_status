@@ -124,7 +124,12 @@ async def async_migrate_entry(hass: HomeAssistant, config_entry: ConfigEntry) ->
         _LOGGER.info("Migration %s → v4 done", config_entry.entry_id)
         return True
 
-    return True
+    _LOGGER.warning(
+        "Cannot migrate config entry %s from version %d (downgrade?)",
+        config_entry.entry_id,
+        config_entry.version,
+    )
+    return False
 
 
 async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:

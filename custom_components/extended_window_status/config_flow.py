@@ -157,6 +157,18 @@ class ExtendedWindowStatusConfigFlow(ConfigFlow, domain=DOMAIN):
                 wing_idx += 1
                 self._temp_data["current_wing"] = wing_idx
                 if wing_idx >= num_wings:
+                    # Abort if any primary entity is already used in another entry
+                    new_primaries = {
+                        w["primary_entity"] for w in self._temp_data["wings"]
+                    }
+                    for existing in self._async_current_entries():
+                        existing_data = {**existing.data, **existing.options}
+                        existing_primaries = {
+                            w["primary_entity"]
+                            for w in existing_data.get("wings", [])
+                        }
+                        if new_primaries & existing_primaries:
+                            return self.async_abort(reason="already_configured")
                     return self.async_create_entry(
                         title=self._temp_data[CONF_NAME],
                         data={

@@ -54,7 +54,7 @@ async def async_setup_entry(
         )
     ]
     if num_wings > 1:
-        for wing, wing_name in zip(wings, wing_names):
+        for wing, wing_name in zip(wings, wing_names, strict=True):
             entities.append(
                 WingStatusSensor(
                     uid_base=uid_base,

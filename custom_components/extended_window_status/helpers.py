@@ -125,7 +125,7 @@ def compute_enum_state(
         return compute_wing_state(hass, wings[0], logger, caller_id)
 
     parts: list[str] = []
-    for wing, name in zip(wings, wing_names):
+    for wing, name in zip(wings, wing_names, strict=True):
         state = compute_wing_state(hass, wing, logger, caller_id)
         if state is None:
             return None
