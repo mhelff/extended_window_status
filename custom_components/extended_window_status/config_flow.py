@@ -207,7 +207,7 @@ class ExtendedWindowStatusConfigFlow(ConfigFlow, domain=DOMAIN):
     ) -> vol.Schema:
         d = defaults or {}
         default_type = SENSOR_TYPES_FOR[window_type][0]
-        return vol.Schema(
+        schema = vol.Schema(
             {
                 vol.Required(
                     "sensor_type", default=d.get("sensor_type", default_type)
@@ -227,11 +227,21 @@ class ExtendedWindowStatusConfigFlow(ConfigFlow, domain=DOMAIN):
                 ): selector(
                     {"entity": {"domain": ["binary_sensor", "input_boolean"]}}
                 ),
-                vol.Optional(
-                    "secondary_entity", default=d.get("secondary_entity")
-                ): selector({"entity": {}}),
             }
         )
+        # Only add secondary_entity field when sensor types that need it are available.
+        needs_secondary = any(
+            st in _NEEDS_SECONDARY for st in SENSOR_TYPES_FOR[window_type]
+        )
+        if needs_secondary:
+            schema = schema.extend(
+                {
+                    vol.Optional(
+                        "secondary_entity", default=d.get("secondary_entity")
+                    ): selector({"entity": {}}),
+                }
+            )
+        return schema
 
     @staticmethod
     @callback
