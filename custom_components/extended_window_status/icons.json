@@ -1,0 +1,58 @@
+{
+  "entity": {
+    "sensor": {
+      "extended_window_status": {
+        "default": "extwindow:closed",
+        "state": {
+          "closed": "extwindow:closed",
+          "open": "extwindow:open",
+          "tilted": "extwindow:tilted",
+          "left-closed_right-closed": "extwindow:left-closed_right-closed",
+          "left-closed_right-open": "extwindow:left-closed_right-open",
+          "left-closed_right-tilted": "extwindow:left-closed_right-tilted",
+          "left-open_right-closed": "extwindow:left-open_right-closed",
+          "left-open_right-open": "extwindow:left-open_right-open",
+          "left-open_right-tilted": "extwindow:left-open_right-tilted",
+          "left-tilted_right-closed": "extwindow:left-tilted_right-closed",
+          "left-tilted_right-open": "extwindow:left-tilted_right-open",
+          "left-tilted_right-tilted": "extwindow:left-tilted_right-tilted",
+          "left-closed_center-closed_right-closed": "extwindow:left-closed_center-closed_right-closed",
+          "left-closed_center-closed_right-open": "extwindow:left-closed_center-closed_right-open",
+          "left-closed_center-closed_right-tilted": "extwindow:left-closed_center-closed_right-tilted",
+          "left-closed_center-open_right-closed": "extwindow:left-closed_center-open_right-closed",
+          "left-closed_center-open_right-open": "extwindow:left-closed_center-open_right-open",
+          "left-closed_center-open_right-tilted": "extwindow:left-closed_center-open_right-tilted",
+          "left-closed_center-tilted_right-closed": "extwindow:left-closed_center-tilted_right-closed",
+          "left-closed_center-tilted_right-open": "extwindow:left-closed_center-tilted_right-open",
+          "left-closed_center-tilted_right-tilted": "extwindow:left-closed_center-tilted_right-tilted",
+          "left-open_center-closed_right-closed": "extwindow:left-open_center-closed_right-closed",
+          "left-open_center-closed_right-open": "extwindow:left-open_center-closed_right-open",
+          "left-open_center-closed_right-tilted": "extwindow:left-open_center-closed_right-tilted",
+          "left-open_center-open_right-closed": "extwindow:left-open_center-open_right-closed",
+          "left-open_center-open_right-open": "extwindow:left-open_center-open_right-open",
+          "left-open_center-open_right-tilted": "extwindow:left-open_center-open_right-tilted",
+          "left-open_center-tilted_right-closed": "extwindow:left-open_center-tilted_right-closed",
+          "left-open_center-tilted_right-open": "extwindow:left-open_center-tilted_right-open",
+          "left-open_center-tilted_right-tilted": "extwindow:left-open_center-tilted_right-tilted",
+          "left-tilted_center-closed_right-closed": "extwindow:left-tilted_center-closed_right-closed",
+          "left-tilted_center-closed_right-open": "extwindow:left-tilted_center-closed_right-open",
+          "left-tilted_center-closed_right-tilted": "extwindow:left-tilted_center-closed_right-tilted",
+          "left-tilted_center-open_right-closed": "extwindow:left-tilted_center-open_right-closed",
+          "left-tilted_center-open_right-open": "extwindow:left-tilted_center-open_right-open",
+          "left-tilted_center-open_right-tilted": "extwindow:left-tilted_center-open_right-tilted",
+          "left-tilted_center-tilted_right-closed": "extwindow:left-tilted_center-tilted_right-closed",
+          "left-tilted_center-tilted_right-open": "extwindow:left-tilted_center-tilted_right-open",
+          "left-tilted_center-tilted_right-tilted": "extwindow:left-tilted_center-tilted_right-tilted"
+        }
+      },
+      "wing_state": {
+        "default": "extwindow:closed",
+        "state": {
+          "closed": "extwindow:closed",
+          "open": "extwindow:open",
+          "tilted": "extwindow:tilted"
+        }
+      }
+    }
+  }
+}

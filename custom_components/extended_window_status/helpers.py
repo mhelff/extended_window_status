@@ -155,5 +155,12 @@ def wing_entity_ids(wings: list[dict]) -> list[str]:
 
 
 def window_icon(state: str | None) -> str:
-    """Return the mdi icon for the given window-state key."""
+    """Return the mdi icon for the given aggregated window-state key (binary sensor)."""
     return _ICON_MAP.get(state or "", _ICON_DEFAULT)
+
+
+def enum_icon(enum_key: str | None) -> str:
+    """Return the extwindow icon for an ENUM state key (status / wing sensors)."""
+    if not enum_key:
+        return "extwindow:closed"
+    return f"extwindow:{enum_key}"

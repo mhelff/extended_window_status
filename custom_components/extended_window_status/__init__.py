@@ -1,11 +1,14 @@
 import logging
+from pathlib import Path
 
+from homeassistant.components.frontend import add_extra_js_url
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.const import CONF_NAME, Platform
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers.device_registry import async_get as async_get_device_registry
 
 from .const import (
+    DOMAIN,
     MODE_ROTARY_TILT,
     SENSOR_TYPE_DOUBLE,
     SENSOR_TYPE_ROTARY,
@@ -15,6 +18,20 @@ from .const import (
 _LOGGER = logging.getLogger(__name__)
 
 PLATFORMS: list[Platform] = [Platform.BINARY_SENSOR, Platform.SENSOR]
+
+_ICONS_URL = f"/{DOMAIN}/icons.js"
+
+
+async def async_setup(hass: HomeAssistant, config: dict) -> bool:
+    """Register the custom extwindow icon set as a frontend resource."""
+    hass.http.register_static_path(
+        _ICONS_URL,
+        str(Path(__file__).parent / "icons.js"),
+        cache_headers=False,
+    )
+    add_extra_js_url(hass, _ICONS_URL)
+    _LOGGER.debug("Registered extwindow icon set at %s", _ICONS_URL)
+    return True
 
 
 async def async_migrate_entry(hass: HomeAssistant, config_entry: ConfigEntry) -> bool:

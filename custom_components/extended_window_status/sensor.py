@@ -15,6 +15,7 @@ from .helpers import (
     compute_enum_state,
     compute_window_state,
     compute_wing_state,
+    enum_icon,
     window_icon,
     wing_entity_ids,
     wing_enum_options,
@@ -142,7 +143,7 @@ class ExtendedWindowStatus(SensorEntity, RestoreEntity):
                 self.hass, self._wings, self._wing_names, _LOGGER, caller
             )
             aggregated = compute_window_state(self.hass, self._wings, _LOGGER, caller)
-            self._attr_icon = window_icon(aggregated)
+            self._attr_icon = enum_icon(self._attr_native_value) if self._attr_native_value else window_icon(aggregated)
         except Exception:
             _LOGGER.exception("Unexpected error updating %s", self.entity_id)
             self._attr_native_value = None
@@ -210,7 +211,7 @@ class WingStatusSensor(SensorEntity, RestoreEntity):
                 self.hass, self._wing, _LOGGER, self.entity_id or self._attr_unique_id
             )
             self._attr_native_value = state
-            self._attr_icon = window_icon(state)
+            self._attr_icon = enum_icon(state)
         except Exception:
             _LOGGER.exception("Unexpected error updating %s", self.entity_id)
             self._attr_native_value = None
