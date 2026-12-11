@@ -5,6 +5,8 @@ import logging
 from itertools import product as _product
 from typing import TYPE_CHECKING
 
+from homeassistant.const import STATE_UNAVAILABLE, STATE_UNKNOWN
+
 from .const import (
     SENSOR_TYPE_DOUBLE,
     SENSOR_TYPE_ROTARY,
@@ -23,6 +25,8 @@ _ICON_MAP: dict[str, str] = {
 }
 _ICON_DEFAULT = "mdi:window-closed"
 
+_HA_UNAVAILABLE = {STATE_UNAVAILABLE, STATE_UNKNOWN}
+
 
 def compute_wing_state(
     hass: HomeAssistant,
@@ -30,7 +34,10 @@ def compute_wing_state(
     logger: logging.Logger,
     caller_id: str,
 ) -> str | None:
-    """Compute closed/open/tilted for a single wing."""
+    """Compute closed/open/tilted for a single wing.
+
+    Returns None when any required source entity is missing, unavailable or unknown.
+    """
     sensor_type = wing["sensor_type"]
     primary = wing["primary_entity"]
     secondary = wing.get("secondary_entity")
@@ -38,6 +45,8 @@ def compute_wing_state(
     primary_state = hass.states.get(primary)
     if primary_state is None:
         logger.warning("Missing state for %s — %s unavailable", primary, caller_id)
+        return None
+    if primary_state.state in _HA_UNAVAILABLE:
         return None
 
     if sensor_type == SENSOR_TYPE_SIMPLE:
@@ -50,6 +59,8 @@ def compute_wing_state(
         sec_state = hass.states.get(secondary)
         if sec_state is None:
             logger.warning("Missing state for %s — %s unavailable", secondary, caller_id)
+            return None
+        if sec_state.state in _HA_UNAVAILABLE:
             return None
         base_on = primary_state.state == "on"
         try:
@@ -68,6 +79,8 @@ def compute_wing_state(
         sec_state = hass.states.get(secondary)
         if sec_state is None:
             logger.warning("Missing state for %s — %s unavailable", secondary, caller_id)
+            return None
+        if sec_state.state in _HA_UNAVAILABLE:
             return None
         upper_on = primary_state.state == "on"
         lower_on = sec_state.state == "on"
@@ -92,20 +105,21 @@ def compute_window_state(
     logger: logging.Logger,
     caller_id: str,
 ) -> str | None:
-    """Aggregate states across all wings: open > tilted > closed.
+    """Aggregate states across all wings.
 
-    Used by the binary sensor and for icon selection.
+    Priority: open > unknown (None) > tilted > closed.
+
+    If any wing is unknown and no wing is known-open, return None so callers
+    can mark themselves unavailable rather than falsely reporting 'closed'.
     """
     states = [compute_wing_state(hass, w, logger, caller_id) for w in wings]
     if any(s == STATE_OPEN for s in states):
         return STATE_OPEN
+    if any(s is None for s in states):
+        return None   # unknown wing: can't safely say closed/tilted
     if any(s == STATE_TILTED for s in states):
         return STATE_TILTED
-    if all(s is None for s in states):
-        return None
-    if all(s in (STATE_CLOSED, None) for s in states):
-        return STATE_CLOSED
-    return None
+    return STATE_CLOSED
 
 
 def compute_enum_state(

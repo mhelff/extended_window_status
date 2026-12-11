@@ -125,12 +125,17 @@ class ExtendedWindowBinarySensor(BinarySensorEntity, RestoreEntity):
             status = compute_window_state(
                 self.hass, self._wings, _LOGGER, self.entity_id or self._attr_unique_id
             )
-            self._attr_is_on = (
-                status in (STATE_OPEN, STATE_TILTED) if status is not None else None
-            )
-            self._attr_icon = window_icon(status)
-            _LOGGER.debug("Updated binary sensor %s: is_on=%s", self.entity_id, self._attr_is_on)
+            if status is None:
+                self._attr_available = False
+                self._attr_is_on = None
+                self._attr_icon = window_icon(None)
+            else:
+                self._attr_available = True
+                self._attr_is_on = status in (STATE_OPEN, STATE_TILTED)
+                self._attr_icon = window_icon(status)
+            _LOGGER.debug("Updated binary sensor %s: is_on=%s available=%s", self.entity_id, self._attr_is_on, self._attr_available)
         except Exception:
             _LOGGER.exception("Unexpected error updating %s", self.entity_id)
+            self._attr_available = False
             self._attr_is_on = None
             self._attr_icon = window_icon(None)

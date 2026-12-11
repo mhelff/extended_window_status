@@ -13,7 +13,6 @@ from homeassistant.helpers.restore_state import RestoreEntity
 from .const import DOMAIN, STATE_CLOSED, STATE_OPEN, STATE_TILTED, WING_NAMES
 from .helpers import (
     compute_enum_state,
-    compute_window_state,
     compute_wing_state,
     enum_icon,
     window_icon,
@@ -142,13 +141,20 @@ class ExtendedWindowStatus(SensorEntity, RestoreEntity):
     async def _async_update_state(self) -> None:
         try:
             caller = self.entity_id or self._attr_unique_id
-            self._attr_native_value = compute_enum_state(
+            enum_state = compute_enum_state(
                 self.hass, self._wings, self._wing_names, _LOGGER, caller
             )
-            aggregated = compute_window_state(self.hass, self._wings, _LOGGER, caller)
-            self._attr_icon = enum_icon(self._attr_native_value) if self._attr_native_value else window_icon(aggregated)
+            if enum_state is None:
+                self._attr_available = False
+                self._attr_native_value = None
+                self._attr_icon = window_icon(None)
+            else:
+                self._attr_available = True
+                self._attr_native_value = enum_state
+                self._attr_icon = enum_icon(enum_state)
         except Exception:
             _LOGGER.exception("Unexpected error updating %s", self.entity_id)
+            self._attr_available = False
             self._attr_native_value = None
             self._attr_icon = window_icon(None)
 
@@ -214,9 +220,16 @@ class WingStatusSensor(SensorEntity, RestoreEntity):
             state = compute_wing_state(
                 self.hass, self._wing, _LOGGER, self.entity_id or self._attr_unique_id
             )
-            self._attr_native_value = state
-            self._attr_icon = enum_icon(state)
+            if state is None:
+                self._attr_available = False
+                self._attr_native_value = None
+                self._attr_icon = enum_icon(None)
+            else:
+                self._attr_available = True
+                self._attr_native_value = state
+                self._attr_icon = enum_icon(state)
         except Exception:
             _LOGGER.exception("Unexpected error updating %s", self.entity_id)
+            self._attr_available = False
             self._attr_native_value = None
-            self._attr_icon = window_icon(None)
+            self._attr_icon = enum_icon(None)
