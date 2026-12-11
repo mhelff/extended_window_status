@@ -13,7 +13,7 @@ from homeassistant.helpers.entity_platform import AddEntitiesCallback
 from homeassistant.helpers.event import async_track_state_change_event
 from homeassistant.helpers.restore_state import RestoreEntity
 
-from .const import DOMAIN, STATE_OPEN, STATE_TILTED, WING_NAMES
+from .const import DOMAIN, STATE_CLOSED, STATE_OPEN, STATE_TILTED, WING_NAMES
 from .helpers import compute_window_state, window_icon, wing_entity_ids
 
 _LOGGER = logging.getLogger(__name__)
@@ -95,7 +95,8 @@ class ExtendedWindowBinarySensor(BinarySensorEntity, RestoreEntity):
         last = await self.async_get_last_state()
         if last:
             self._attr_is_on = last.state == "on"
-            self._attr_icon = window_icon(last.attributes.get("window_status"))
+            # Derive icon from binary on/off — window_status attribute no longer exists
+            self._attr_icon = window_icon(STATE_OPEN if last.state == "on" else STATE_CLOSED)
         self._remove_listeners.append(
             async_track_state_change_event(
                 self.hass,
@@ -103,7 +104,10 @@ class ExtendedWindowBinarySensor(BinarySensorEntity, RestoreEntity):
                 self._async_state_changed,
             )
         )
-        await self._async_update_state()
+        # Only recalculate immediately if all source entities are already loaded.
+        # Otherwise keep the restored state until listeners fire.
+        if all(self.hass.states.get(e) is not None for e in wing_entity_ids(self._wings)):
+            await self._async_update_state()
         _LOGGER.debug("Set up state change listeners for %s", self.entity_id)
 
     async def async_will_remove_from_hass(self) -> None:

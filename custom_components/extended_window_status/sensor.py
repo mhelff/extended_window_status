@@ -118,13 +118,16 @@ class ExtendedWindowStatus(SensorEntity, RestoreEntity):
         last = await self.async_get_last_state()
         if last and last.state in self._attr_options:
             self._attr_native_value = last.state
-            self._attr_icon = window_icon(last.state)
+            self._attr_icon = enum_icon(last.state)   # compound key needs enum_icon
         self._remove_listeners.append(
             async_track_state_change_event(
                 self.hass, wing_entity_ids(self._wings), self._async_state_changed
             )
         )
-        await self._async_update_state()
+        # Only recalculate immediately if all source entities are already loaded.
+        # Otherwise keep the restored state until listeners fire.
+        if all(self.hass.states.get(e) is not None for e in wing_entity_ids(self._wings)):
+            await self._async_update_state()
 
     async def async_will_remove_from_hass(self) -> None:
         for remove in self._remove_listeners:
@@ -185,7 +188,7 @@ class WingStatusSensor(SensorEntity, RestoreEntity):
         last = await self.async_get_last_state()
         if last and last.state in (STATE_CLOSED, STATE_OPEN, STATE_TILTED):
             self._attr_native_value = last.state
-            self._attr_icon = window_icon(last.state)
+            self._attr_icon = enum_icon(last.state)
         self._remove_listeners.append(
             async_track_state_change_event(
                 self.hass,
@@ -193,7 +196,8 @@ class WingStatusSensor(SensorEntity, RestoreEntity):
                 self._async_state_changed,
             )
         )
-        await self._async_update_state()
+        if all(self.hass.states.get(e) is not None for e in wing_entity_ids([self._wing])):
+            await self._async_update_state()
 
     async def async_will_remove_from_hass(self) -> None:
         for remove in self._remove_listeners:
