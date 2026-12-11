@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import logging
+from itertools import product as _product
 from typing import TYPE_CHECKING
 
 from .const import (
@@ -21,13 +22,6 @@ _ICON_MAP: dict[str, str] = {
     STATE_TILTED: "mdi:window-open-variant",
 }
 _ICON_DEFAULT = "mdi:window-closed"
-
-# Human-readable labels for mixed-state display — English to match wing names
-_STATE_LABEL: dict[str, str] = {
-    STATE_CLOSED: "closed",
-    STATE_OPEN: "open",
-    STATE_TILTED: "tilted",
-}
 
 
 def compute_wing_state(
@@ -114,56 +108,40 @@ def compute_window_state(
     return None
 
 
-def compute_window_status_text(
+def compute_enum_state(
     hass: HomeAssistant,
     wings: list[dict],
     wing_names: list[str],
     logger: logging.Logger,
     caller_id: str,
 ) -> str | None:
-    """Compute the sensor display value.
+    """Return the combined ENUM state key for the extended status sensor.
 
-    * All wings share the same state → return the machine-readable key
-      ("closed" / "open" / "tilted"); HA translates it via translation_key.
-    * Wings differ → return a human-readable summary like
-      "links: geöffnet · rechts: geschlossen".
-    * All unavailable → return None.
+    Single wing  → plain key: ``closed`` / ``open`` / ``tilted``
+    Multi-wing   → compound key: ``left-open_right-closed``
+                   Returns None if any wing is unavailable.
     """
-    states = [compute_wing_state(hass, w, logger, caller_id) for w in wings]
+    if len(wings) == 1:
+        return compute_wing_state(hass, wings[0], logger, caller_id)
 
-    if all(s is None for s in states):
-        return None
-
-    non_none = [s for s in states if s is not None]
-    unique = set(non_none)
-
-    if len(unique) == 1:
-        # Uniform: return the single machine-readable key (translated by HA)
-        return unique.pop()
-
-    # Mixed: build per-wing text — only mention wings that are not closed
     parts: list[str] = []
-    for name, state in zip(wing_names, states):
-        if state is None or state == STATE_CLOSED:
-            continue
-        label = _STATE_LABEL.get(state, state)
-        parts.append(f"{name}: {label}" if name else label)
-    return " · ".join(parts) if parts else None
+    for wing, name in zip(wings, wing_names):
+        state = compute_wing_state(hass, wing, logger, caller_id)
+        if state is None:
+            return None
+        parts.append(f"{name}-{state}")
+    return "_".join(parts)
 
 
-def compute_wing_states(
-    hass: HomeAssistant,
-    wings: list[dict],
-    wing_names: list[str],
-    logger: logging.Logger,
-    caller_id: str,
-) -> dict[str, str | None]:
-    """Return per-wing state keyed by attribute name (wing_{name} or wing_1)."""
-    result: dict[str, str | None] = {}
-    for i, (wing, name) in enumerate(zip(wings, wing_names)):
-        attr_key = f"wing_{name}" if name else f"wing_{i + 1}"
-        result[attr_key] = compute_wing_state(hass, wing, logger, caller_id)
-    return result
+def wing_enum_options(wing_names: list[str]) -> list[str]:
+    """Return all valid ENUM state keys for a given set of wing names."""
+    _all = [STATE_CLOSED, STATE_OPEN, STATE_TILTED]
+    if len(wing_names) == 1:
+        return list(_all)
+    return [
+        "_".join(f"{name}-{state}" for name, state in zip(wing_names, combo))
+        for combo in _product(_all, repeat=len(wing_names))
+    ]
 
 
 def wing_entity_ids(wings: list[dict]) -> list[str]:

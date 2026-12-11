@@ -12,16 +12,15 @@ from homeassistant.helpers.restore_state import RestoreEntity
 
 from .const import DOMAIN, STATE_CLOSED, STATE_OPEN, STATE_TILTED, WING_NAMES
 from .helpers import (
+    compute_enum_state,
     compute_window_state,
-    compute_window_status_text,
     compute_wing_state,
     window_icon,
     wing_entity_ids,
+    wing_enum_options,
 )
 
 _LOGGER = logging.getLogger(__name__)
-
-_WING_ENTITIES = "sensor"
 
 
 async def async_setup_entry(
@@ -68,15 +67,21 @@ async def async_setup_entry(
 
 
 # ---------------------------------------------------------------------------
-# Extended status sensor (aggregated / per-wing text)
+# Extended status sensor — ENUM with compound state keys
 # ---------------------------------------------------------------------------
 
 
 class ExtendedWindowStatus(SensorEntity, RestoreEntity):
-    """Sensor showing per-wing detail when wings differ, single state when uniform."""
+    """ENUM sensor: compound state key encoding all wing positions.
+
+    1 wing  → ``closed`` / ``open`` / ``tilted``
+    2 wings → ``left-open_right-closed`` etc.  (9 combinations)
+    3 wings → ``left-open_center-closed_right-tilted`` etc.  (27 combinations)
+    """
 
     _attr_has_entity_name = True
     _attr_translation_key = DOMAIN
+    _attr_device_class = SensorDeviceClass.ENUM
     _attr_should_poll = False
 
     def __init__(
@@ -94,6 +99,7 @@ class ExtendedWindowStatus(SensorEntity, RestoreEntity):
 
         self._attr_unique_id = f"{DOMAIN}_{uid_base}"
         self._attr_device_info = device_info
+        self._attr_options: list[str] = wing_enum_options(wing_names)
         self._attr_native_value: str | None = None
         self._attr_icon = window_icon(None)
 
@@ -108,7 +114,7 @@ class ExtendedWindowStatus(SensorEntity, RestoreEntity):
     async def async_added_to_hass(self) -> None:
         await super().async_added_to_hass()
         last = await self.async_get_last_state()
-        if last and last.state not in ("unknown", "unavailable"):
+        if last and last.state in self._attr_options:
             self._attr_native_value = last.state
             self._attr_icon = window_icon(last.state)
         self._remove_listeners.append(
@@ -131,11 +137,10 @@ class ExtendedWindowStatus(SensorEntity, RestoreEntity):
     async def _async_update_state(self) -> None:
         try:
             caller = self.entity_id or self._attr_unique_id
-            new_value = compute_window_status_text(
+            self._attr_native_value = compute_enum_state(
                 self.hass, self._wings, self._wing_names, _LOGGER, caller
             )
             aggregated = compute_window_state(self.hass, self._wings, _LOGGER, caller)
-            self._attr_native_value = new_value
             self._attr_icon = window_icon(aggregated)
         except Exception:
             _LOGGER.exception("Unexpected error updating %s", self.entity_id)
@@ -168,7 +173,7 @@ class WingStatusSensor(SensorEntity, RestoreEntity):
         self._remove_listeners: list = []
 
         self._attr_unique_id = f"{DOMAIN}_{uid_base}_wing_{wing_name}"
-        self._attr_name = wing_name          # e.g. "left", "right", "center"
+        self._attr_name = wing_name
         self._attr_device_info = device_info
         self._attr_native_value: str | None = None
         self._attr_icon = window_icon(None)
