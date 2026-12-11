@@ -95,11 +95,11 @@
           "left-closed_right-open": "Droite Ouvert",
           "left-closed_right-tilted": "Droite Incliné",
           "left-open_right-closed": "Gauche Ouvert",
-          "left-open_right-open": "Gauche Ouvert, Droite Ouvert",
+          "left-open_right-open": "Ouvert",
           "left-open_right-tilted": "Gauche Ouvert, Droite Incliné",
           "left-tilted_right-closed": "Gauche Incliné",
           "left-tilted_right-open": "Gauche Incliné, Droite Ouvert",
-          "left-tilted_right-tilted": "Gauche Incliné, Droite Incliné",
+          "left-tilted_right-tilted": "Incliné",
           "left-closed_center-closed_right-closed": "Fermé",
           "left-closed_center-closed_right-open": "Droite Ouvert",
           "left-closed_center-closed_right-tilted": "Droite Incliné",
@@ -113,7 +113,7 @@
           "left-open_center-closed_right-open": "Gauche Ouvert, Droite Ouvert",
           "left-open_center-closed_right-tilted": "Gauche Ouvert, Droite Incliné",
           "left-open_center-open_right-closed": "Gauche Ouvert, Centre Ouvert",
-          "left-open_center-open_right-open": "Gauche Ouvert, Centre Ouvert, Droite Ouvert",
+          "left-open_center-open_right-open": "Ouvert",
           "left-open_center-open_right-tilted": "Gauche Ouvert, Centre Ouvert, Droite Incliné",
           "left-open_center-tilted_right-closed": "Gauche Ouvert, Centre Incliné",
           "left-open_center-tilted_right-open": "Gauche Ouvert, Centre Incliné, Droite Ouvert",
@@ -126,7 +126,7 @@
           "left-tilted_center-open_right-tilted": "Gauche Incliné, Centre Ouvert, Droite Incliné",
           "left-tilted_center-tilted_right-closed": "Gauche Incliné, Centre Incliné",
           "left-tilted_center-tilted_right-open": "Gauche Incliné, Centre Incliné, Droite Ouvert",
-          "left-tilted_center-tilted_right-tilted": "Gauche Incliné, Centre Incliné, Droite Incliné"
+          "left-tilted_center-tilted_right-tilted": "Incliné"
         }
       },
       "wing_state": {

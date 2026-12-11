@@ -95,11 +95,11 @@
           "left-closed_right-open": "Right Open",
           "left-closed_right-tilted": "Right Tilted",
           "left-open_right-closed": "Left Open",
-          "left-open_right-open": "Left Open, Right Open",
+          "left-open_right-open": "Open",
           "left-open_right-tilted": "Left Open, Right Tilted",
           "left-tilted_right-closed": "Left Tilted",
           "left-tilted_right-open": "Left Tilted, Right Open",
-          "left-tilted_right-tilted": "Left Tilted, Right Tilted",
+          "left-tilted_right-tilted": "Tilted",
           "left-closed_center-closed_right-closed": "Closed",
           "left-closed_center-closed_right-open": "Right Open",
           "left-closed_center-closed_right-tilted": "Right Tilted",
@@ -113,7 +113,7 @@
           "left-open_center-closed_right-open": "Left Open, Right Open",
           "left-open_center-closed_right-tilted": "Left Open, Right Tilted",
           "left-open_center-open_right-closed": "Left Open, Center Open",
-          "left-open_center-open_right-open": "Left Open, Center Open, Right Open",
+          "left-open_center-open_right-open": "Open",
           "left-open_center-open_right-tilted": "Left Open, Center Open, Right Tilted",
           "left-open_center-tilted_right-closed": "Left Open, Center Tilted",
           "left-open_center-tilted_right-open": "Left Open, Center Tilted, Right Open",
@@ -126,7 +126,7 @@
           "left-tilted_center-open_right-tilted": "Left Tilted, Center Open, Right Tilted",
           "left-tilted_center-tilted_right-closed": "Left Tilted, Center Tilted",
           "left-tilted_center-tilted_right-open": "Left Tilted, Center Tilted, Right Open",
-          "left-tilted_center-tilted_right-tilted": "Left Tilted, Center Tilted, Right Tilted"
+          "left-tilted_center-tilted_right-tilted": "Tilted"
         }
       },
       "wing_state": {
