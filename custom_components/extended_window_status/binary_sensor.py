@@ -13,7 +13,14 @@ from homeassistant.helpers.entity_platform import AddEntitiesCallback
 from homeassistant.helpers.event import async_track_state_change_event
 from homeassistant.helpers.restore_state import RestoreEntity
 
-from .const import DOMAIN, STATE_CLOSED, STATE_OPEN, STATE_TILTED, WING_NAMES
+from .const import (
+    DOMAIN,
+    STATE_CLOSED,
+    STATE_OPEN,
+    STATE_TILTED,
+    WINDOW_TYPE_SLIDING,
+    WING_NAMES,
+)
 from .helpers import (
     compute_enum_state,
     compute_window_state,
@@ -65,7 +72,6 @@ class ExtendedWindowBinarySensor(BinarySensorEntity, RestoreEntity):
     _attr_has_entity_name = True
     _attr_name = None
     _attr_translation_key = "extended_window_binary"
-    _attr_device_class = BinarySensorDeviceClass.WINDOW
     _attr_should_poll = False
 
     def __init__(
@@ -80,6 +86,12 @@ class ExtendedWindowBinarySensor(BinarySensorEntity, RestoreEntity):
         self._wing_names = wing_names
         self._window_type = window_type
         self._remove_listeners: list = []
+
+        self._attr_device_class = (
+            BinarySensorDeviceClass.DOOR
+            if window_type == WINDOW_TYPE_SLIDING
+            else BinarySensorDeviceClass.WINDOW
+        )
 
         self._attr_unique_id = f"{DOMAIN}_{uid_base}_binary"
         self._attr_device_info = DeviceInfo(
