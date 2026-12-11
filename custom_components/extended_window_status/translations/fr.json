@@ -26,7 +26,7 @@
           "num_wings": "Nombre de vantaux"
         },
         "data_description": {
-          "num_wings": "Fenêtres simples : 2–4 vantaux. Fenêtres oscillo-battantes : 1–4 vantaux. Fenêtres de toit : 1 vantail."
+          "num_wings": "Fenêtres simples : 2–3 vantaux. Fenêtres oscillo-battantes : 1–3 vantaux. Fenêtres de toit : 1 vantail."
         }
       },
       "wing": {
@@ -60,7 +60,7 @@
           "num_wings": "Nombre de vantaux"
         },
         "data_description": {
-          "num_wings": "Fenêtres simples : 2–4 vantaux. Fenêtres oscillo-battantes : 1–4 vantaux. Fenêtres de toit : 1 vantail."
+          "num_wings": "Fenêtres simples : 2–3 vantaux. Fenêtres oscillo-battantes : 1–3 vantaux. Fenêtres de toit : 1 vantail."
         }
       },
       "wing": {

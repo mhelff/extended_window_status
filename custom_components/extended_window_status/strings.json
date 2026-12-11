@@ -26,7 +26,7 @@
           "num_wings": "Number of wings"
         },
         "data_description": {
-          "num_wings": "Simple windows: 2–4 wings. Tilt windows: 1–4 wings. Skylights: 1 wing."
+          "num_wings": "Simple windows: 2–3 wings. Tilt windows: 1–3 wings. Skylights: 1 wing."
         }
       },
       "wing": {
@@ -60,7 +60,7 @@
           "num_wings": "Number of wings"
         },
         "data_description": {
-          "num_wings": "Simple windows: 2–4 wings. Tilt windows: 1–4 wings. Skylights: 1 wing."
+          "num_wings": "Simple windows: 2–3 wings. Tilt windows: 1–3 wings. Skylights: 1 wing."
         }
       },
       "wing": {

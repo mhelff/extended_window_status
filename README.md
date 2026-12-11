@@ -11,8 +11,8 @@ Most window sensors only report open or closed. This integration adds:
 
 - **Tilt detection** — distinguishes fully open from tilted (gekippt)
 - **Multi-wing support** — up to 3 wings per window, each monitored independently
-- **Per-wing sensor entities** — each wing gets its own entity with history and automation support
-- **Three to five entities per window** — binary sensor, extended status sensor, and one sensor per wing
+- **Per-wing sensor entities** — each wing (2- and 3-wing windows) gets its own entity with history and automation support
+- **Two to five entities per window** — binary sensor + extended status sensor, plus one sensor per wing for multi-wing windows
 
 ---
 
@@ -23,11 +23,12 @@ Each configured window produces the following entities (example: 2-wing tilt win
 | Entity | Type | Description |
 |--------|------|-------------|
 | `binary_sensor.fenster_bad` | Binary sensor | `on` = at least one wing open/tilted |
-| `sensor.fenster_bad_extended_status` | Sensor | Human-readable summary text |
+| `sensor.fenster_bad_extended_status` | Sensor (ENUM) | Compound state key encoding all wing positions |
 | `sensor.fenster_bad_left` | Sensor (ENUM) | State of the left wing |
 | `sensor.fenster_bad_right` | Sensor (ENUM) | State of the right wing |
 
-For 3-wing windows a `sensor.…_center` entity is added. Single-wing windows use `sensor.…_w1`.
+For 3-wing windows a `sensor.…_center` entity is added.
+Single-wing windows (skylights) only produce the binary sensor and the extended status sensor — no separate wing sensor.
 
 ### Binary Sensor (`binary_sensor.<name>`)
 
@@ -36,21 +37,29 @@ For 3-wing windows a `sensor.…_center` entity is added. Single-wing windows us
 | `on`  | At least one wing is open or tilted |
 | `off` | All wings are fully closed |
 
+Shows **Unavailable** when any source sensor is unavailable.
+
 **Device class:** `window` — HA displays `on` as *Open*, `off` as *Closed*.
 
 ### Extended Status Sensor (`sensor.<name>_extended_status`)
 
-The state is a human-readable summary:
+ENUM sensor whose state is a compound key encoding all wing positions.
+HA translates the key for display; the raw value is what automations use.
 
-| Situation | State example |
-|-----------|--------------|
-| All wings same state | `closed` / `open` / `tilted` (translated by HA) |
-| Wings differ, only non-closed wings shown | `left: tilted` |
-| Multiple wings open/tilted | `left: open · right: tilted` |
+| Wing count | State key example | Displayed as (EN) |
+|-----------|-------------------|-------------------|
+| 1 wing | `closed` / `open` / `tilted` | Closed / Open / Tilted |
+| 2 wings | `left-closed_right-tilted` | Right Tilted |
+| 2 wings | `left-open_right-open` | Open |
+| 3 wings | `left-open_center-closed_right-tilted` | Left Open, Right Tilted |
 
-### Wing Sensors (`sensor.<name>_left`, `…_right`, `…_center`, `…_w1`)
+All 39 state key combinations (3 for 1-wing, 9 for 2-wing, 27 for 3-wing) have translations in EN, DE and FR.
 
-Each wing sensor shows the state of that individual wing:
+Shows **Unavailable** when any source sensor is unavailable.
+
+### Wing Sensors (`sensor.<name>_left`, `…_right`, `…_center`)
+
+Created for 2- and 3-wing windows only. Each shows the state of one individual wing:
 
 | State | Meaning |
 |-------|---------|
@@ -58,13 +67,13 @@ Each wing sensor shows the state of that individual wing:
 | `open` | Wing is fully open |
 | `tilted` | Wing is tilted (tilt-and-turn position) |
 
-Wing sensors have full **history recording**, can be used as **automation triggers**, and appear as independent entities on dashboards.
+Wing sensors have full **history recording**, can be used as **automation triggers**, and appear as independent entities on dashboards. They show **Unavailable** when their source sensor is unavailable.
 
 ---
 
 ## Attributes
 
-All entities expose the following extra state attributes:
+The **binary sensor** and **extended status sensor** expose these extra state attributes:
 
 | Attribute | Type | Example | Description |
 |-----------|------|---------|-------------|
@@ -74,11 +83,11 @@ All entities expose the following extra state attributes:
 
 Wing abbreviations by count:
 
-| Wings | Abbreviations |
-|-------|--------------|
-| 1 | `w1` |
-| 2 | `left`, `right` |
-| 3 | `left`, `center`, `right` |
+| Wings | Abbreviations | Wing sensors created? |
+|-------|--------------|----------------------|
+| 1 | *(none — single-wing uses plain ENUM keys)* | No |
+| 2 | `left`, `right` | Yes |
+| 3 | `left`, `center`, `right` | Yes |
 
 ---
 
@@ -122,7 +131,7 @@ the lower sensor as secondary.
 
 ## Multi-wing example
 
-A 2-wing tilt window (`left` / `right`), both Shelly BLU sensors:
+A 2-wing tilt window (`left` / `right`), both Shelly BLU sensors, right wing tilted:
 
 **Attributes on binary sensor and extended status sensor:**
 ```
@@ -131,13 +140,15 @@ num_wings:    2
 wings:        left,right
 ```
 
-**Entity states:**
+**Entity states (raw values — HA translates for display):**
 ```
-binary_sensor.fenster_strasse          on       (right wing is tilted)
-sensor.fenster_strasse_extended_status right: tilted
+binary_sensor.fenster_strasse          on
+sensor.fenster_strasse_extended_status left-closed_right-tilted
 sensor.fenster_strasse_left            closed
 sensor.fenster_strasse_right           tilted
 ```
+
+HA displays `left-closed_right-tilted` as *Right Tilted* (EN) / *Rechts Gekippt* (DE).
 
 ---
 
@@ -146,9 +157,9 @@ sensor.fenster_strasse_right           tilted
 When a window has more than one wing, states are combined as follows:
 
 1. If **any** wing is `open` → window state = `open`
-2. Else if **any** wing is `tilted` → window state = `tilted`
-3. Else if **all** wings are `closed` → window state = `closed`
-4. If all wings are unavailable → `unavailable`
+2. Else if **any** wing is unavailable → entity shows **Unavailable** (safe default for alarms)
+3. Else if **any** wing is `tilted` → window state = `tilted`
+4. Else all wings are `closed` → window state = `closed`
 
-The extended status sensor shows only the wings that are **not** closed.
-If all wings share the same state, a single state word is shown instead of a per-wing list.
+A source sensor in state `unavailable` or `unknown` is treated as unknown — never as `closed`.
+This prevents automation false negatives (e.g. heating/alarm seeing "closed" while the sensor is offline).

@@ -26,7 +26,7 @@
           "num_wings": "Anzahl Flügel"
         },
         "data_description": {
-          "num_wings": "Einfache Fenster: 2–4 Flügel. Kipp-Fenster: 1–4 Flügel. Dachfenster: 1 Flügel."
+          "num_wings": "Einfache Fenster: 2–3 Flügel. Kipp-Fenster: 1–3 Flügel. Dachfenster: 1 Flügel."
         }
       },
       "wing": {
@@ -60,7 +60,7 @@
           "num_wings": "Anzahl Flügel"
         },
         "data_description": {
-          "num_wings": "Einfache Fenster: 2–4 Flügel. Kipp-Fenster: 1–4 Flügel. Dachfenster: 1 Flügel."
+          "num_wings": "Einfache Fenster: 2–3 Flügel. Kipp-Fenster: 1–3 Flügel. Dachfenster: 1 Flügel."
         }
       },
       "wing": {
