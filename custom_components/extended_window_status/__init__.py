@@ -7,6 +7,7 @@ from homeassistant.config_entries import ConfigEntry
 from homeassistant.const import CONF_NAME, Platform
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers import config_validation as cv
+from homeassistant.helpers import entity_registry as er
 from homeassistant.helpers.device_registry import async_get as async_get_device_registry
 
 from .const import (
@@ -15,6 +16,7 @@ from .const import (
     SENSOR_TYPE_DOUBLE,
     SENSOR_TYPE_ROTARY,
     WINDOW_TYPE_TILT,
+    WING_NAMES,
 )
 
 _LOGGER = logging.getLogger(__name__)
@@ -135,6 +137,34 @@ async def async_migrate_entry(hass: HomeAssistant, config_entry: ConfigEntry) ->
 async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     """Set up extended window status from a config entry."""
     _LOGGER.debug("Setting up config entry: %s", entry.entry_id)
+
+    data = {**entry.data, **entry.options}
+    uid_base: str = data.get("_uid_base") or entry.entry_id
+    wings: list = data.get("wings", [])
+    num_wings = len(wings)
+    wing_names = WING_NAMES.get(num_wings, [str(i + 1) for i in range(num_wings)])
+
+    # Build the set of unique IDs that belong to the current configuration.
+    expected_uids: set[str] = {
+        f"{DOMAIN}_{uid_base}",         # ExtendedWindowStatus sensor
+        f"{DOMAIN}_{uid_base}_binary",   # BinarySensor
+    }
+    if num_wings > 1:
+        for name in wing_names:
+            expected_uids.add(f"{DOMAIN}_{uid_base}_wing_{name}")
+
+    # Remove orphaned wing entities left over from a previous configuration
+    # (e.g. after reducing wing count from 3 to 2).
+    entity_reg = er.async_get(hass)
+    for entity_entry in er.async_entries_for_config_entry(entity_reg, entry.entry_id):
+        if entity_entry.unique_id not in expected_uids:
+            _LOGGER.debug(
+                "Removing stale entity %s (uid=%s)",
+                entity_entry.entity_id,
+                entity_entry.unique_id,
+            )
+            entity_reg.async_remove(entity_entry.entity_id)
+
     await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
     # Reload the entry whenever options are updated so entities pick up the new config.
     entry.async_on_unload(entry.add_update_listener(_async_update_listener))

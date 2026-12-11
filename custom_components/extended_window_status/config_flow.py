@@ -309,7 +309,7 @@ class ExtendedWindowStatusOptionsFlow(OptionsFlow):
                 self._temp_data["current_wing"] = wing_idx
                 if wing_idx >= num_wings:
                     return self.async_create_entry(
-                        title="",
+                        title=self._temp_data[CONF_NAME],
                         data={
                             CONF_NAME: self._temp_data[CONF_NAME],
                             "window_type": window_type,
