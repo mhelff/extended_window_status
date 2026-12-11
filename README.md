@@ -1,7 +1,7 @@
 # Extended window status
 
 Custom integration for Home Assistant that derives a detailed open/closed/tilted
-state for windows with one or more independently monitored wings.
+state for windows and sliding doors with one or more independently monitored wings or panels.
 
 ---
 
@@ -11,14 +11,15 @@ Most window sensors only report open or closed. This integration adds:
 
 - **Tilt detection** — distinguishes fully open from tilted (gekippt)
 - **Multi-wing support** — up to 3 wings per window, each monitored independently
-- **Per-wing sensor entities** — each wing (2- and 3-wing windows) gets its own entity with history and automation support
-- **Two to five entities per window** — binary sensor + extended status sensor, plus one sensor per wing for multi-wing windows
+- **Sliding door support** — 2-panel sliding doors with per-panel binary sensors
+- **Per-wing sensor entities** — each wing/panel (2- and 3-panel devices) gets its own entity with history and automation support
+- **Two to five entities per device** — binary sensor + extended status sensor, plus one sensor per wing for multi-wing devices
 
 ---
 
 ## Entities
 
-Each configured window produces the following entities (example: 2-wing tilt window named *Fenster Bad*):
+Each configured device produces the following entities (example: 2-wing tilt window named *Fenster Bad*):
 
 | Entity | Type | Description |
 |--------|------|-------------|
@@ -77,8 +78,8 @@ The **binary sensor** and **extended status sensor** expose these extra state at
 
 | Attribute | Type | Example | Description |
 |-----------|------|---------|-------------|
-| `window_type` | string | `tilt` | Window type: `simple`, `tilt`, or `skylight` |
-| `num_wings` | int | `2` | Number of configured wings |
+| `window_type` | string | `tilt` | Window type: `simple`, `tilt`, `skylight`, or `sliding` |
+| `num_wings` | int | `2` | Number of configured wings / panels |
 | `wings` | string | `left,right` | Comma-separated wing abbreviations |
 
 Wing abbreviations by count:
@@ -93,15 +94,16 @@ Wing abbreviations by count:
 
 ## Configuration
 
-### Window types
+### Window / door types
 
-| Type | Wings | Description |
-|------|-------|-------------|
+| Type | Panels | Description |
+|------|--------|-------------|
 | `simple` | 2–3 | Standard casement — open or closed, no tilt |
 | `tilt` | 1–3 | European tilt-and-turn — closed, tilted, or open |
 | `skylight` | 1 | Roof window |
+| `sliding` | 2 | Sliding door — each panel independently open or closed |
 
-### Sensor types per wing
+### Sensor types per wing / panel
 
 | Sensor type | Entities required | How it works |
 |-------------|-------------------|--------------|
@@ -110,7 +112,8 @@ Wing abbreviations by count:
 | **Two binary sensors (upper + lower)** | 2 binary sensors | Both `off` → closed; both `on` → open; upper `off`, lower `on` → tilted. |
 
 > *Tilt windows* offer **Two binary sensors** or **Binary sensor + rotation** as options.  
-> *Simple windows and skylights* offer **Simple binary sensor** or **Binary sensor + rotation**.
+> *Simple windows and skylights* offer **Simple binary sensor** or **Binary sensor + rotation**.  
+> *Sliding doors* always use **Simple binary sensor** — one per panel.
 
 ---
 
@@ -126,6 +129,25 @@ Place one sensor on the upper frame, another on the lower frame. The lower senso
 only opens when the window is fully open; the upper also opens when tilted.
 Select **Two binary sensors** as the sensor type, the upper sensor as primary and
 the lower sensor as secondary.
+
+## Use with a sliding door
+
+Sliding doors have exactly 2 panels. Each panel needs one binary contact sensor
+(`on` = panel open, `off` = panel closed).
+
+1. Select window type **Sliding door**.
+2. The panel count is fixed at 2 — no wing count step is shown.
+3. Select the binary sensor for the **left** panel, then for the **right** panel.
+
+The integration creates 4 entities and uses `mdi:door-sliding`-style icons that
+reflect which panel(s) are open:
+
+| State key | Displayed (EN) | Icon |
+|-----------|----------------|------|
+| `left-closed_right-closed` | Closed | Both panels visible |
+| `left-open_right-closed` | Left Open | Left panel slid behind post |
+| `left-closed_right-open` | Right Open | Right panel slid behind post |
+| `left-open_right-open` | Open | Both panels hidden in wall pockets |
 
 ---
 
@@ -150,16 +172,37 @@ sensor.fenster_strasse_right           tilted
 
 HA displays `left-closed_right-tilted` as *Right Tilted* (EN) / *Rechts Gekippt* (DE).
 
+## Sliding door example
+
+A 2-panel sliding door, left panel open:
+
+**Attributes:**
+```
+window_type:  sliding
+num_wings:    2
+wings:        left,right
+```
+
+**Entity states:**
+```
+binary_sensor.terrasse          on
+sensor.terrasse_extended_status left-open_right-closed
+sensor.terrasse_left            open
+sensor.terrasse_right           closed
+```
+
+HA displays `left-open_right-closed` as *Left Open* (EN) / *Links Geöffnet* (DE).
+
 ---
 
 ## Aggregation logic (multi-wing)
 
-When a window has more than one wing, states are combined as follows:
+When a device has more than one wing or panel, states are combined as follows:
 
-1. If **any** wing is `open` → window state = `open`
+1. If **any** wing is `open` → device state = `open`
 2. Else if **any** wing is unavailable → entity shows **Unavailable** (safe default for alarms)
-3. Else if **any** wing is `tilted` → window state = `tilted`
-4. Else all wings are `closed` → window state = `closed`
+3. Else if **any** wing is `tilted` → device state = `tilted`
+4. Else all wings are `closed` → device state = `closed`
 
 A source sensor in state `unavailable` or `unknown` is treated as unknown — never as `closed`.
 This prevents automation false negatives (e.g. heating/alarm seeing "closed" while the sensor is offline).
