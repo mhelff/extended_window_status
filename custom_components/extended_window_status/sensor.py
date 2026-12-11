@@ -52,15 +52,16 @@ async def async_setup_entry(
             window_type=window_type,
         )
     ]
-    for wing, wing_name in zip(wings, wing_names):
-        entities.append(
-            WingStatusSensor(
-                uid_base=uid_base,
-                device_info=device_info,
-                wing=wing,
-                wing_name=wing_name,
+    if num_wings > 1:
+        for wing, wing_name in zip(wings, wing_names):
+            entities.append(
+                WingStatusSensor(
+                    uid_base=uid_base,
+                    device_info=device_info,
+                    wing=wing,
+                    wing_name=wing_name,
+                )
             )
-        )
 
     async_add_entities(entities)
     _LOGGER.debug("Added %d sensor(s) for %s", len(entities), name)
