@@ -181,15 +181,15 @@ def _init_temp(
 
 
 def _wing_placeholders(num_wings: int, wing_idx: int) -> dict[str, str]:
-    return {
+    placeholders: dict[str, str] = {
         "num": str(wing_idx + 1),
         "total": str(num_wings),
-        "wing_name": (
-            WING_NAMES[num_wings][wing_idx]
-            if num_wings in WING_NAMES
-            else str(wing_idx + 1)
-        ),
     }
+    # Only include wing_name for multi-wing windows (left / right / center).
+    # Single-wing windows have no meaningful label.
+    if num_wings > 1 and num_wings in WING_NAMES:
+        placeholders["wing_name"] = WING_NAMES[num_wings][wing_idx]
+    return placeholders
 
 
 def _entity_suggested_name(hass: Any, entity_id: str) -> str:

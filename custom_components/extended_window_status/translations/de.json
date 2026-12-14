@@ -26,8 +26,8 @@
         }
       },
       "wing": {
-        "title": "Flügel: {wing_name}",
-        "description": "Sensortyp und Entität(en) für Flügel {wing_name} auswählen. Der zweite Sensor ist für alle Typen außer 'Einfacher Binär-Sensor' erforderlich.",
+        "title": "Sensortyp und Sensoren",
+        "description": "Sensortyp und Sensoren für dieses Kippfenster auswählen.",
         "data": {
           "sensor_type": "Sensortyp",
           "primary_entity": "Primärer Sensor (Offen/Geschlossen)",
@@ -75,7 +75,7 @@
       },
       "simple_wing": {
         "title": "Kontaktsensor",
-        "description": "Kontaktsensor für Flügel {wing_name} ({num} von {total}) auswählen.",
+        "description": "Kontaktsensor (offen / geschlossen) auswählen.",
         "data": {
           "primary_entity": "Kontaktsensor"
         }
@@ -101,8 +101,8 @@
         }
       },
       "wing": {
-        "title": "Flügel: {wing_name}",
-        "description": "Sensortyp und Entität(en) für Flügel {wing_name} aktualisieren.",
+        "title": "Sensortyp und Sensoren",
+        "description": "Sensortyp und Sensoren für dieses Kippfenster auswählen.",
         "data": {
           "sensor_type": "Sensortyp",
           "primary_entity": "Primärer Sensor (Offen/Geschlossen)",
@@ -150,7 +150,7 @@
       },
       "simple_wing": {
         "title": "Kontaktsensor",
-        "description": "Kontaktsensor für Flügel {wing_name} ({num} von {total}) auswählen.",
+        "description": "Kontaktsensor (offen / geschlossen) auswählen.",
         "data": {
           "primary_entity": "Kontaktsensor"
         }

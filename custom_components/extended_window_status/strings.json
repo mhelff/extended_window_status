@@ -26,8 +26,8 @@
         }
       },
       "wing": {
-        "title": "Wing: {wing_name}",
-        "description": "Select the sensor type and entity(ies) for wing {wing_name}. The secondary sensor is required for all types except 'Simple binary sensor'.",
+        "title": "Sensor type and entities",
+        "description": "Select the sensor type and entities for this tilt window.",
         "data": {
           "sensor_type": "Sensor type",
           "primary_entity": "Primary sensor (open/closed)",
@@ -75,7 +75,7 @@
       },
       "simple_wing": {
         "title": "Contact sensor",
-        "description": "Select the open / close contact sensor for panel {wing_name} ({num} of {total}).",
+        "description": "Select the open / close contact sensor.",
         "data": {
           "primary_entity": "Contact sensor"
         }
@@ -101,8 +101,8 @@
         }
       },
       "wing": {
-        "title": "Wing: {wing_name}",
-        "description": "Update the sensor type and entity(ies) for wing {wing_name}.",
+        "title": "Sensor type and entities",
+        "description": "Select the sensor type and entities for this tilt window.",
         "data": {
           "sensor_type": "Sensor type",
           "primary_entity": "Primary sensor (open/closed)",
@@ -150,7 +150,7 @@
       },
       "simple_wing": {
         "title": "Contact sensor",
-        "description": "Select the open / close contact sensor for panel {wing_name} ({num} of {total}).",
+        "description": "Select the open / close contact sensor.",
         "data": {
           "primary_entity": "Contact sensor"
         }

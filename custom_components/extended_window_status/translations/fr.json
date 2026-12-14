@@ -26,8 +26,8 @@
         }
       },
       "wing": {
-        "title": "Vantail : {wing_name}",
-        "description": "Sélectionnez le type de capteur et les entités pour le vantail {wing_name}. Le capteur secondaire est requis pour tous les types sauf 'Capteur binaire simple'.",
+        "title": "Type de capteur et entités",
+        "description": "Sélectionnez le type de capteur et les entités pour cette fenêtre oscillo-battante.",
         "data": {
           "sensor_type": "Type de capteur",
           "primary_entity": "Capteur principal (ouvert/fermé)",
@@ -75,7 +75,7 @@
       },
       "simple_wing": {
         "title": "Capteur de contact",
-        "description": "Sélectionnez le capteur de contact pour le vantail {wing_name} ({num} sur {total}).",
+        "description": "Sélectionnez le capteur de contact (ouvert / fermé).",
         "data": {
           "primary_entity": "Capteur de contact"
         }
@@ -101,8 +101,8 @@
         }
       },
       "wing": {
-        "title": "Vantail : {wing_name}",
-        "description": "Mettre à jour le type de capteur et les entités pour le vantail {wing_name}.",
+        "title": "Type de capteur et entités",
+        "description": "Sélectionnez le type de capteur et les entités pour cette fenêtre oscillo-battante.",
         "data": {
           "sensor_type": "Type de capteur",
           "primary_entity": "Capteur principal (ouvert/fermé)",
@@ -150,7 +150,7 @@
       },
       "simple_wing": {
         "title": "Capteur de contact",
-        "description": "Sélectionnez le capteur de contact pour le vantail {wing_name} ({num} sur {total}).",
+        "description": "Sélectionnez le capteur de contact (ouvert / fermé).",
         "data": {
           "primary_entity": "Capteur de contact"
         }
