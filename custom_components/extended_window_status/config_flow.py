@@ -32,6 +32,19 @@ _LOGGER = logging.getLogger(__name__)
 # Sensor types that require a secondary entity
 _NEEDS_SECONDARY = {SENSOR_TYPE_ROTARY, SENSOR_TYPE_DOUBLE}
 
+# Translated labels for wing positions (used in description_placeholders)
+_WING_LABELS: dict[str, dict[str, str]] = {
+    "left":   {"de": "links",   "fr": "gauche", "en": "left"},
+    "right":  {"de": "rechts",  "fr": "droite", "en": "right"},
+    "center": {"de": "mitte",   "fr": "centre", "en": "center"},
+}
+
+
+def _wing_label(hass: Any, name: str) -> str:
+    """Return wing name translated into the current HA language."""
+    lang = (getattr(getattr(hass, "config", None), "language", None) or "en")[:2].lower()
+    return _WING_LABELS.get(name, {}).get(lang) or _WING_LABELS.get(name, {}).get("en", name)
+
 
 # ---------------------------------------------------------------------------
 # Shared schema helpers
@@ -180,7 +193,7 @@ def _init_temp(
     }
 
 
-def _wing_placeholders(num_wings: int, wing_idx: int) -> dict[str, str]:
+def _wing_placeholders(hass: Any, num_wings: int, wing_idx: int) -> dict[str, str]:
     placeholders: dict[str, str] = {
         "num": str(wing_idx + 1),
         "total": str(num_wings),
@@ -188,7 +201,8 @@ def _wing_placeholders(num_wings: int, wing_idx: int) -> dict[str, str]:
     # Only include wing_name for multi-wing windows (left / right / center).
     # Single-wing windows have no meaningful label.
     if num_wings > 1 and num_wings in WING_NAMES:
-        placeholders["wing_name"] = WING_NAMES[num_wings][wing_idx]
+        raw = WING_NAMES[num_wings][wing_idx]
+        placeholders["wing_name"] = _wing_label(hass, raw)
     return placeholders
 
 
@@ -312,7 +326,7 @@ class ExtendedWindowStatusConfigFlow(ConfigFlow, domain=DOMAIN):
             step_id="simple_wing",
             data_schema=_simple_wing_schema(),
             errors=errors,
-            description_placeholders=_wing_placeholders(num_wings, wing_idx),
+            description_placeholders=_wing_placeholders(self.hass, num_wings, wing_idx),
         )
 
     async def async_step_wing(
@@ -346,7 +360,7 @@ class ExtendedWindowStatusConfigFlow(ConfigFlow, domain=DOMAIN):
             step_id="wing",
             data_schema=_wing_schema(window_type),
             errors=errors,
-            description_placeholders=_wing_placeholders(num_wings, wing_idx),
+            description_placeholders=_wing_placeholders(self.hass, num_wings, wing_idx),
         )
 
     async def async_step_name(
@@ -523,7 +537,7 @@ class ExtendedWindowStatusOptionsFlow(OptionsFlow):
             step_id="simple_wing",
             data_schema=_simple_wing_schema(defaults),
             errors=errors,
-            description_placeholders=_wing_placeholders(num_wings, wing_idx),
+            description_placeholders=_wing_placeholders(self.hass, num_wings, wing_idx),
         )
 
     async def async_step_wing(
@@ -558,7 +572,7 @@ class ExtendedWindowStatusOptionsFlow(OptionsFlow):
             step_id="wing",
             data_schema=_wing_schema(window_type, defaults),
             errors=errors,
-            description_placeholders=_wing_placeholders(num_wings, wing_idx),
+            description_placeholders=_wing_placeholders(self.hass, num_wings, wing_idx),
         )
 
     async def async_step_name(
