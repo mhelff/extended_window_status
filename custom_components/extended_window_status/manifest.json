@@ -2,12 +2,13 @@
     "domain": "extended_window_status",
     "name": "Extended window status",
     "codeowners": ["@mhelff"],
+    "categories": ["helpers"],
     "config_flow": true,
     "dependencies": ["frontend", "http"],
     "documentation": "https://github.com/mhelff/extended_window_status",
-    "integration_type": "hub",
+    "integration_type": "helper",
     "iot_class": "calculated",
     "issue_tracker": "https://github.com/mhelff/extended_window_status/issues",
     "requirements": [],
-    "version": "1.0.6"
+    "version": "1.0.7"
 }
