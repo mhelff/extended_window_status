@@ -16,6 +16,7 @@ from .helpers import (
     compute_opening_percent,
     compute_wing_state,
     enum_icon,
+    skylight_icon,
     window_icon,
     wing_entity_ids,
     wing_enum_options,
@@ -241,8 +242,13 @@ class WingStatusSensor(SensorEntity, RestoreEntity):
             else:
                 self._attr_available = True
                 self._attr_native_value = state
-                self._attr_icon = enum_icon(state)
                 self._opening_percent = compute_opening_percent(self.hass, self._wing)
+                # Use skylight-specific icons when angle config is present,
+                # otherwise fall back to the standard enum icon.
+                if self._opening_percent is not None or self._wing.get("angle_closed") is not None:
+                    self._attr_icon = skylight_icon(self._opening_percent)
+                else:
+                    self._attr_icon = enum_icon(state)
         except Exception:
             _LOGGER.exception("Unexpected error updating %s", self.entity_id)
             self._attr_available = False

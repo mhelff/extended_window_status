@@ -14,6 +14,7 @@ from .const import (
     STATE_CLOSED,
     STATE_OPEN,
     STATE_TILTED,
+    WINDOW_TYPE_SKYLIGHT,
     WINDOW_TYPE_SLIDING,
 )
 
@@ -221,15 +222,27 @@ _SLIDING_ICON_MAP: dict[str, str] = {
 }
 
 
+def skylight_icon(opening_percent: int | None) -> str:
+    """Return the extwindow icon for a skylight based on its opening percentage."""
+    if opening_percent is None or opening_percent == 0:
+        return "extwindow:skylight-closed"
+    if opening_percent <= 50:
+        return "extwindow:skylight-half"
+    return "extwindow:skylight-open"
+
+
 def enum_icon(enum_key: str | None, window_type: str | None = None) -> str:
     """Return the extwindow icon for an ENUM state key.
 
     For sliding doors a dedicated set of icons is used so the sensor icon
     looks like a sliding door instead of a hinged window.
+    For skylights the skylight-closed/-half/-open icons are used.
     """
     if window_type == WINDOW_TYPE_SLIDING:
         icon = _SLIDING_ICON_MAP.get(enum_key or "", "sliding-closed")
         return f"extwindow:{icon}"
+    if window_type == WINDOW_TYPE_SKYLIGHT:
+        return "extwindow:skylight-closed" if enum_key == STATE_CLOSED else "extwindow:skylight-open"
     if not enum_key:
         return "extwindow:closed"
     return f"extwindow:{enum_key}"
