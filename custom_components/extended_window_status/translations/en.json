@@ -10,9 +10,9 @@
     },
     "sensor_type": {
       "options": {
-        "simple_binary": "Simple binary sensor",
-        "rotary": "Binary sensor + rotation value",
-        "double_binary": "Two binary sensors (upper + lower)"
+        "simple_binary": "One contact sensor (open / closed)",
+        "rotary": "Contact sensor + position sensor (tilt detection)",
+        "double_binary": "Two contact sensors (tilt detection)"
       }
     }
   },
@@ -20,14 +20,10 @@
     "step": {
       "user": {
         "title": "Extended window status",
-        "description": "Configure the window name, type and number of wings.",
+        "description": "Enter a name and select the type of window or door.",
         "data": {
           "name": "Name",
-          "window_type": "Window type",
-          "num_wings": "Number of wings"
-        },
-        "data_description": {
-          "num_wings": "Simple windows: 2–3 wings. Tilt windows: 1–3 wings. Skylights: 1 wing."
+          "window_type": "Window type"
         }
       },
       "wing": {
@@ -37,6 +33,13 @@
           "sensor_type": "Sensor type",
           "primary_entity": "Primary sensor (open/closed)",
           "secondary_entity": "Secondary sensor (rotation or second binary)"
+        }
+      },
+      "num_wings": {
+        "title": "Number of panels",
+        "description": "How many independently opening panels does the {window_type} have?",
+        "data": {
+          "num_wings": "Number of panels"
         }
       }
     },
@@ -53,15 +56,11 @@
   "options": {
     "step": {
       "init": {
-        "title": "Extended window status options",
-        "description": "Update the window name, type and number of wings.",
+        "title": "Extended window status",
+        "description": "Change the name or type of the window or door.",
         "data": {
           "name": "Name",
-          "window_type": "Window type",
-          "num_wings": "Number of wings"
-        },
-        "data_description": {
-          "num_wings": "Simple windows: 2–3 wings. Tilt windows: 1–3 wings. Skylights: 1 wing."
+          "window_type": "Window type"
         }
       },
       "wing": {
@@ -71,6 +70,13 @@
           "sensor_type": "Sensor type",
           "primary_entity": "Primary sensor (open/closed)",
           "secondary_entity": "Secondary sensor (rotation or second binary)"
+        }
+      },
+      "num_wings": {
+        "title": "Number of panels",
+        "description": "How many independently opening panels does the {window_type} have?",
+        "data": {
+          "num_wings": "Number of panels"
         }
       }
     },

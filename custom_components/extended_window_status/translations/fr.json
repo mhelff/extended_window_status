@@ -10,9 +10,9 @@
     },
     "sensor_type": {
       "options": {
-        "simple_binary": "Capteur binaire simple",
-        "rotary": "Capteur binaire + valeur de rotation",
-        "double_binary": "Deux capteurs binaires (haut + bas)"
+        "simple_binary": "Un capteur de contact (ouvert / fermé)",
+        "rotary": "Capteur de contact + capteur de position (détection d'inclinaison)",
+        "double_binary": "Deux capteurs de contact (détection d'inclinaison)"
       }
     }
   },
@@ -20,14 +20,10 @@
     "step": {
       "user": {
         "title": "Statut de fenêtre étendu",
-        "description": "Configurez le nom de la fenêtre, le type et le nombre de vantaux.",
+        "description": "Nom et type de la fenêtre ou de la porte.",
         "data": {
           "name": "Nom",
-          "window_type": "Type de fenêtre",
-          "num_wings": "Nombre de vantaux"
-        },
-        "data_description": {
-          "num_wings": "Fenêtres simples : 2–3 vantaux. Fenêtres oscillo-battantes : 1–3 vantaux. Fenêtres de toit : 1 vantail."
+          "window_type": "Type de fenêtre"
         }
       },
       "wing": {
@@ -37,6 +33,13 @@
           "sensor_type": "Type de capteur",
           "primary_entity": "Capteur principal (ouvert/fermé)",
           "secondary_entity": "Capteur secondaire (rotation ou deuxième binaire)"
+        }
+      },
+      "num_wings": {
+        "title": "Nombre de vantaux",
+        "description": "Combien de vantaux s'ouvrent indépendamment pour ce {window_type} ?",
+        "data": {
+          "num_wings": "Nombre de vantaux"
         }
       }
     },
@@ -53,15 +56,11 @@
   "options": {
     "step": {
       "init": {
-        "title": "Options – Statut de fenêtre étendu",
-        "description": "Mettre à jour le nom, le type de fenêtre et le nombre de vantaux.",
+        "title": "Statut de fenêtre étendu",
+        "description": "Modifier le nom ou le type de la fenêtre ou de la porte.",
         "data": {
           "name": "Nom",
-          "window_type": "Type de fenêtre",
-          "num_wings": "Nombre de vantaux"
-        },
-        "data_description": {
-          "num_wings": "Fenêtres simples : 2–3 vantaux. Fenêtres oscillo-battantes : 1–3 vantaux. Fenêtres de toit : 1 vantail."
+          "window_type": "Type de fenêtre"
         }
       },
       "wing": {
@@ -71,6 +70,13 @@
           "sensor_type": "Type de capteur",
           "primary_entity": "Capteur principal (ouvert/fermé)",
           "secondary_entity": "Capteur secondaire (rotation ou deuxième binaire)"
+        }
+      },
+      "num_wings": {
+        "title": "Nombre de vantaux",
+        "description": "Combien de vantaux s'ouvrent indépendamment pour ce {window_type} ?",
+        "data": {
+          "num_wings": "Nombre de vantaux"
         }
       }
     },
