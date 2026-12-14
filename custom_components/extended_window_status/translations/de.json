@@ -288,6 +288,9 @@
           "open": "Geöffnet",
           "tilted": "Gekippt"
         }
+      },
+      "skylight_opening_percent": {
+        "name": "Öffnungsgrad"
       }
     }
   }

@@ -1,16 +1,27 @@
 import logging
 from typing import Any, ClassVar
 
-from homeassistant.components.sensor import SensorDeviceClass, SensorEntity
+from homeassistant.components.sensor import (
+    SensorDeviceClass,
+    SensorEntity,
+    SensorStateClass,
+)
 from homeassistant.config_entries import ConfigEntry
-from homeassistant.const import CONF_NAME, EntityCategory
+from homeassistant.const import CONF_NAME, PERCENTAGE, EntityCategory
 from homeassistant.core import Event, HomeAssistant
 from homeassistant.helpers.device_registry import DeviceInfo
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
 from homeassistant.helpers.event import async_track_state_change_event
 from homeassistant.helpers.restore_state import RestoreEntity
 
-from .const import DOMAIN, STATE_CLOSED, STATE_OPEN, STATE_TILTED, WING_NAMES
+from .const import (
+    DOMAIN,
+    STATE_CLOSED,
+    STATE_OPEN,
+    STATE_TILTED,
+    WINDOW_TYPE_SKYLIGHT,
+    WING_NAMES,
+)
 from .helpers import (
     compute_enum_state,
     compute_opening_percent,
@@ -62,6 +73,18 @@ async def async_setup_entry(
                     device_info=device_info,
                     wing=wing,
                     wing_name=wing_name,
+                )
+            )
+
+    # Skylight opening-percentage sensor (only when angle limits are configured)
+    if window_type == WINDOW_TYPE_SKYLIGHT and len(wings) == 1:
+        wing = wings[0]
+        if wing.get("angle_closed") is not None and wing.get("angle_open") is not None:
+            entities.append(
+                SkylightOpeningPercentSensor(
+                    uid_base=uid_base,
+                    device_info=device_info,
+                    wing=wing,
                 )
             )
 
@@ -255,3 +278,85 @@ class WingStatusSensor(SensorEntity, RestoreEntity):
             self._attr_native_value = None
             self._attr_icon = enum_icon(None)
             self._opening_percent = None
+
+
+# ---------------------------------------------------------------------------
+# Skylight opening-percentage sensor
+# ---------------------------------------------------------------------------
+
+
+class SkylightOpeningPercentSensor(SensorEntity, RestoreEntity):
+    """Numeric sensor (0–100 %) showing how far a skylight is open.
+
+    Only created for skylight config entries that have angle_closed and
+    angle_open configured.  The value is derived from the rotation sensor
+    interpolated between the two configured angle limits.
+    """
+
+    _attr_has_entity_name = True
+    _attr_translation_key = "skylight_opening_percent"
+    _attr_native_unit_of_measurement = PERCENTAGE
+    _attr_state_class = SensorStateClass.MEASUREMENT
+    _attr_should_poll = False
+
+    def __init__(
+        self,
+        uid_base: str,
+        device_info: DeviceInfo,
+        wing: dict,
+    ) -> None:
+        self._wing = wing
+        self._remove_listeners: list = []
+
+        self._attr_unique_id = f"{DOMAIN}_{uid_base}_opening_percent"
+        self._attr_device_info = device_info
+        self._attr_native_value: int | None = None
+        self._attr_icon = skylight_icon(None)
+
+    async def async_added_to_hass(self) -> None:
+        await super().async_added_to_hass()
+        last = await self.async_get_last_state()
+        if last and last.state not in ("unavailable", "unknown"):
+            try:
+                pct = int(float(last.state))
+                if 0 <= pct <= 100:
+                    self._attr_native_value = pct
+                    self._attr_icon = skylight_icon(pct)
+            except (ValueError, TypeError):
+                pass
+        self._remove_listeners.append(
+            async_track_state_change_event(
+                self.hass,
+                wing_entity_ids([self._wing]),
+                self._async_state_changed,
+            )
+        )
+        if all(self.hass.states.get(e) is not None for e in wing_entity_ids([self._wing])):
+            await self._async_update_state()
+
+    async def async_will_remove_from_hass(self) -> None:
+        for remove in self._remove_listeners:
+            remove()
+        self._remove_listeners.clear()
+        await super().async_will_remove_from_hass()
+
+    async def _async_state_changed(self, event: Event) -> None:
+        await self._async_update_state()
+        self.async_write_ha_state()
+
+    async def _async_update_state(self) -> None:
+        try:
+            pct = compute_opening_percent(self.hass, self._wing)
+            if pct is None:
+                self._attr_available = False
+                self._attr_native_value = None
+                self._attr_icon = skylight_icon(None)
+            else:
+                self._attr_available = True
+                self._attr_native_value = pct
+                self._attr_icon = skylight_icon(pct)
+        except Exception:
+            _LOGGER.exception("Unexpected error updating %s", self.entity_id)
+            self._attr_available = False
+            self._attr_native_value = None
+            self._attr_icon = skylight_icon(None)

@@ -288,6 +288,9 @@
           "open": "Ouvert",
           "tilted": "Incliné"
         }
+      },
+      "skylight_opening_percent": {
+        "name": "Ouverture"
       }
     }
   }
