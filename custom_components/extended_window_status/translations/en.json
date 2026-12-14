@@ -41,6 +41,14 @@
         "data": {
           "num_wings": "Number of panels"
         }
+      },
+      "sliding": {
+        "title": "Sliding door panels",
+        "description": "Select the contact sensor for each panel.",
+        "data": {
+          "left_entity": "Left panel sensor",
+          "right_entity": "Right panel sensor"
+        }
       }
     },
     "error": {
@@ -77,6 +85,14 @@
         "description": "How many independently opening panels does the {window_type} have?",
         "data": {
           "num_wings": "Number of panels"
+        }
+      },
+      "sliding": {
+        "title": "Sliding door panels",
+        "description": "Select the contact sensor for each panel.",
+        "data": {
+          "left_entity": "Left panel sensor",
+          "right_entity": "Right panel sensor"
         }
       }
     },

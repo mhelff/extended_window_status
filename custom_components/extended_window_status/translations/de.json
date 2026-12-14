@@ -41,6 +41,14 @@
         "data": {
           "num_wings": "Anzahl Flügel"
         }
+      },
+      "sliding": {
+        "title": "Schiebetür-Paneele",
+        "description": "Kontaktsensor für jedes Paneel auswählen.",
+        "data": {
+          "left_entity": "Linkes Paneel",
+          "right_entity": "Rechtes Paneel"
+        }
       }
     },
     "error": {
@@ -77,6 +85,14 @@
         "description": "Wie viele unabhängig öffnende Flügel hat das {window_type}?",
         "data": {
           "num_wings": "Anzahl Flügel"
+        }
+      },
+      "sliding": {
+        "title": "Schiebetür-Paneele",
+        "description": "Kontaktsensor für jedes Paneel auswählen.",
+        "data": {
+          "left_entity": "Linkes Paneel",
+          "right_entity": "Rechtes Paneel"
         }
       }
     },

@@ -41,6 +41,14 @@
         "data": {
           "num_wings": "Nombre de vantaux"
         }
+      },
+      "sliding": {
+        "title": "Vantaux de la porte coulissante",
+        "description": "Sélectionnez le capteur de contact de chaque vantail.",
+        "data": {
+          "left_entity": "Vantail gauche",
+          "right_entity": "Vantail droit"
+        }
       }
     },
     "error": {
@@ -77,6 +85,14 @@
         "description": "Combien de vantaux s'ouvrent indépendamment pour ce {window_type} ?",
         "data": {
           "num_wings": "Nombre de vantaux"
+        }
+      },
+      "sliding": {
+        "title": "Vantaux de la porte coulissante",
+        "description": "Sélectionnez le capteur de contact de chaque vantail.",
+        "data": {
+          "left_entity": "Vantail gauche",
+          "right_entity": "Vantail droit"
         }
       }
     },

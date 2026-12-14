@@ -16,6 +16,7 @@ from .const import (
     DOMAIN,
     SENSOR_TYPE_DOUBLE,
     SENSOR_TYPE_ROTARY,
+    SENSOR_TYPE_SIMPLE,
     SENSOR_TYPES_FOR,
     WINDOW_TYPE_SIMPLE,
     WINDOW_TYPE_SKYLIGHT,
@@ -32,9 +33,9 @@ _LOGGER = logging.getLogger(__name__)
 _NEEDS_SECONDARY = {SENSOR_TYPE_ROTARY, SENSOR_TYPE_DOUBLE}
 
 # Window types whose panel count is fixed (no num_wings step needed)
+# Sliding is handled by its own combined step (_sliding_schema), not listed here.
 _FIXED_WINGS: dict[str, int] = {
     WINDOW_TYPE_SKYLIGHT: 1,
-    WINDOW_TYPE_SLIDING: 2,
 }
 
 
@@ -126,9 +127,20 @@ def _wing_schema(window_type: str, defaults: dict | None = None) -> vol.Schema:
     return schema
 
 
+def _sliding_schema(defaults: dict | None = None) -> vol.Schema:
+    """Single-page schema for sliding doors: left and right panel entity."""
+    d = defaults or {}
+    entity_sel = selector({"entity": {"domain": ["binary_sensor", "input_boolean"]}})
+    return vol.Schema(
+        {
+            vol.Required("left_entity", default=d.get("left_entity")): entity_sel,
+            vol.Required("right_entity", default=d.get("right_entity")): entity_sel,
+        }
+    )
+
+
 def _init_temp(
-    name: str, window_type: str, num_wings: int, existing_wings: list | None = None
-) -> dict[str, Any]:
+    name: str, window_type: str, num_wings: int, existing_wings: list | None = None) -> dict[str, Any]:
     return {
         CONF_NAME: name,
         "window_type": window_type,
@@ -177,9 +189,12 @@ class ExtendedWindowStatusConfigFlow(ConfigFlow, domain=DOMAIN):
                 errors[CONF_NAME] = "name_empty"
             else:
                 fixed = _FIXED_WINGS.get(window_type)
-                if fixed is not None:
-                    # Skylight / sliding: fixed panel count → skip num_wings step.
-                    self._temp_data: dict[str, Any] = _init_temp(name, window_type, fixed)
+                if window_type == WINDOW_TYPE_SLIDING:
+                    self._temp_data: dict[str, Any] = _init_temp(name, window_type, 2)
+                    return await self.async_step_sliding()
+                elif fixed is not None:
+                    # Skylight: fixed panel count → skip num_wings step.
+                    self._temp_data = _init_temp(name, window_type, fixed)
                     return await self.async_step_wing()
                 self._temp_data = _init_temp(name, window_type, 0)
                 return await self.async_step_num_wings()
@@ -190,7 +205,41 @@ class ExtendedWindowStatusConfigFlow(ConfigFlow, domain=DOMAIN):
             errors=errors,
         )
 
-    # -- Step 2: panel count (simple / tilt only) ----------------------------
+    # -- Sliding door: single combined step ----------------------------------
+
+    async def async_step_sliding(
+        self, user_input: dict[str, Any] | None = None
+    ) -> ConfigFlowResult:
+        """Single page for sliding doors: select both panel sensors at once."""
+        errors: dict[str, str] = {}
+
+        if user_input is not None:
+            left = user_input["left_entity"]
+            right = user_input["right_entity"]
+            wings = [
+                {"sensor_type": SENSOR_TYPE_SIMPLE, "primary_entity": left, "secondary_entity": None},
+                {"sensor_type": SENSOR_TYPE_SIMPLE, "primary_entity": right, "secondary_entity": None},
+            ]
+            for existing in self._async_current_entries():
+                existing_data = {**existing.data, **existing.options}
+                if {left, right} & {
+                    w["primary_entity"] for w in existing_data.get("wings", [])
+                }:
+                    return self.async_abort(reason="already_configured")
+            return self.async_create_entry(
+                title=self._temp_data[CONF_NAME],
+                data={
+                    CONF_NAME: self._temp_data[CONF_NAME],
+                    "window_type": WINDOW_TYPE_SLIDING,
+                    "wings": wings,
+                },
+            )
+
+        return self.async_show_form(
+            step_id="sliding",
+            data_schema=_sliding_schema(),
+            errors=errors,
+        )
 
     async def async_step_num_wings(
         self, user_input: dict[str, Any] | None = None
@@ -308,8 +357,13 @@ class ExtendedWindowStatusOptionsFlow(OptionsFlow):
                 errors[CONF_NAME] = "name_empty"
             else:
                 fixed = _FIXED_WINGS.get(window_type)
-                if fixed is not None:
+                if window_type == WINDOW_TYPE_SLIDING:
                     self._temp_data: dict[str, Any] = _init_temp(
+                        name, window_type, 2, existing_wings
+                    )
+                    return await self.async_step_sliding()
+                elif fixed is not None:
+                    self._temp_data = _init_temp(
                         name, window_type, fixed, existing_wings
                     )
                     return await self.async_step_wing()
@@ -323,6 +377,41 @@ class ExtendedWindowStatusOptionsFlow(OptionsFlow):
         return self.async_show_form(
             step_id="init",
             data_schema=_user_schema(defaults),
+            errors=errors,
+        )
+
+    # -- Sliding door: single combined step ----------------------------------
+
+    async def async_step_sliding(
+        self, user_input: dict[str, Any] | None = None
+    ) -> ConfigFlowResult:
+        """Single page for sliding doors: select both panel sensors at once."""
+        errors: dict[str, str] = {}
+        existing = self._temp_data.get("existing_wings", [])
+
+        if user_input is not None:
+            left = user_input["left_entity"]
+            right = user_input["right_entity"]
+            wings = [
+                {"sensor_type": SENSOR_TYPE_SIMPLE, "primary_entity": left, "secondary_entity": None},
+                {"sensor_type": SENSOR_TYPE_SIMPLE, "primary_entity": right, "secondary_entity": None},
+            ]
+            return self.async_create_entry(
+                title=self._temp_data[CONF_NAME],
+                data={
+                    CONF_NAME: self._temp_data[CONF_NAME],
+                    "window_type": WINDOW_TYPE_SLIDING,
+                    "wings": wings,
+                },
+            )
+
+        defaults = {}
+        if len(existing) >= 2:
+            defaults["left_entity"] = existing[0]["primary_entity"]
+            defaults["right_entity"] = existing[1]["primary_entity"]
+        return self.async_show_form(
+            step_id="sliding",
+            data_schema=_sliding_schema(defaults),
             errors=errors,
         )
 
