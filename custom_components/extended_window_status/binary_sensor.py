@@ -6,7 +6,7 @@ from homeassistant.components.binary_sensor import (
     BinarySensorEntity,
 )
 from homeassistant.config_entries import ConfigEntry
-from homeassistant.const import CONF_NAME
+from homeassistant.const import CONF_NAME, STATE_UNAVAILABLE, STATE_UNKNOWN
 from homeassistant.core import Event, HomeAssistant
 from homeassistant.helpers.device_registry import DeviceInfo
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
@@ -16,7 +16,6 @@ from homeassistant.helpers.restore_state import RestoreEntity
 from .const import (
     DOMAIN,
     STATE_CLOSED,
-    STATE_HALF_OPEN,
     STATE_OPEN,
     STATE_TILTED,
     WINDOW_TYPE_SKYLIGHT,
@@ -25,10 +24,8 @@ from .const import (
 )
 from .helpers import (
     compute_enum_state,
-    compute_opening_percent,
     compute_window_state,
     enum_icon,
-    skylight_icon,
     window_icon,
     wing_entity_ids,
 )
@@ -121,23 +118,31 @@ class ExtendedWindowBinarySensor(BinarySensorEntity, RestoreEntity):
         last = await self.async_get_last_state()
         if last:
             self._attr_is_on = last.state == "on"
-            # Restore icon from last attributes if available, otherwise derive from on/off.
             last_icon = last.attributes.get("icon")
             if last_icon and last_icon.startswith("extwindow:"):
                 self._attr_icon = last_icon
+            elif self._window_type == WINDOW_TYPE_SKYLIGHT:
+                self._attr_icon = enum_icon(
+                    STATE_OPEN if self._attr_is_on else STATE_CLOSED, WINDOW_TYPE_SKYLIGHT
+                )
             else:
                 self._attr_icon = window_icon(STATE_OPEN if last.state == "on" else STATE_CLOSED)
-                # For skylights, use the skylight icon family instead of the generic window icon.
-                if self._window_type == WINDOW_TYPE_SKYLIGHT:
-                    self._attr_icon = skylight_icon(None)  # real value arrives on first update
-        self._remove_listeners.append(
-            async_track_state_change_event(
-                self.hass,
-                wing_entity_ids(self._wings),
-                self._async_state_changed,
-            )
+
+        # Skylights: track only the primary contact sensor — rotation sensor is irrelevant here.
+        tracked = (
+            [self._wings[0]["primary_entity"]]
+            if self._window_type == WINDOW_TYPE_SKYLIGHT
+            else wing_entity_ids(self._wings)
         )
-        if all(self.hass.states.get(e) is not None for e in wing_entity_ids(self._wings)):
+        self._remove_listeners.append(
+            async_track_state_change_event(self.hass, tracked, self._async_state_changed)
+        )
+        initial_ready = (
+            self.hass.states.get(self._wings[0]["primary_entity"]) is not None
+            if self._window_type == WINDOW_TYPE_SKYLIGHT
+            else all(self.hass.states.get(e) is not None for e in wing_entity_ids(self._wings))
+        )
+        if initial_ready:
             await self._async_update_state()
         _LOGGER.debug("Set up state change listeners for %s", self.entity_id)
 
@@ -154,6 +159,27 @@ class ExtendedWindowBinarySensor(BinarySensorEntity, RestoreEntity):
     async def _async_update_state(self) -> None:
         try:
             caller = self.entity_id or self._attr_unique_id
+
+            # Skylight: mirror the primary contact sensor directly.
+            # The rotation sensor has no effect on the binary on/off value.
+            if self._window_type == WINDOW_TYPE_SKYLIGHT:
+                primary = self.hass.states.get(self._wings[0]["primary_entity"])
+                if primary is None or primary.state in (STATE_UNAVAILABLE, STATE_UNKNOWN):
+                    self._attr_available = False
+                    self._attr_is_on = None
+                    self._attr_icon = enum_icon(STATE_CLOSED, WINDOW_TYPE_SKYLIGHT)
+                else:
+                    self._attr_available = True
+                    self._attr_is_on = primary.state == "on"
+                    self._attr_icon = enum_icon(
+                        STATE_OPEN if self._attr_is_on else STATE_CLOSED, WINDOW_TYPE_SKYLIGHT
+                    )
+                _LOGGER.debug(
+                    "Updated skylight binary sensor %s: is_on=%s",
+                    self.entity_id, self._attr_is_on,
+                )
+                return
+
             status = compute_window_state(self.hass, self._wings, _LOGGER, caller)
             if status is None:
                 self._attr_available = False
@@ -161,21 +187,11 @@ class ExtendedWindowBinarySensor(BinarySensorEntity, RestoreEntity):
                 self._attr_icon = window_icon(None)
             else:
                 self._attr_available = True
-                self._attr_is_on = status in (STATE_OPEN, STATE_TILTED, STATE_HALF_OPEN)
-                # For skylights with angle config: use opening_percent for the icon
-                # so skylight-half is reachable, mirroring the sensor entity logic.
-                if (
-                    self._window_type == WINDOW_TYPE_SKYLIGHT
-                    and self._wings
-                    and self._wings[0].get("angle_closed") is not None
-                ):
-                    pct = compute_opening_percent(self.hass, self._wings[0])
-                    self._attr_icon = skylight_icon(pct)
-                else:
-                    enum_state = compute_enum_state(
-                        self.hass, self._wings, self._wing_names, _LOGGER, caller
-                    )
-                    self._attr_icon = enum_icon(enum_state, self._window_type)
+                self._attr_is_on = status in (STATE_OPEN, STATE_TILTED)
+                enum_state = compute_enum_state(
+                    self.hass, self._wings, self._wing_names, _LOGGER, caller
+                )
+                self._attr_icon = enum_icon(enum_state, self._window_type)
             _LOGGER.debug(
                 "Updated binary sensor %s: is_on=%s available=%s",
                 self.entity_id, self._attr_is_on, self._attr_available,
