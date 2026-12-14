@@ -142,7 +142,14 @@ class ExtendedWindowStatus(SensorEntity, RestoreEntity):
         last = await self.async_get_last_state()
         if last and last.state in self._attr_options:
             self._attr_native_value = last.state
-            self._attr_icon = enum_icon(last.state, self._window_type)
+            if (
+                self._window_type == WINDOW_TYPE_SKYLIGHT
+                and self._wings
+                and self._wings[0].get("angle_closed") is not None
+            ):
+                self._attr_icon = skylight_icon(None)  # real value arrives on first update
+            else:
+                self._attr_icon = enum_icon(last.state, self._window_type)
         self._remove_listeners.append(
             async_track_state_change_event(
                 self.hass, wing_entity_ids(self._wings), self._async_state_changed
@@ -176,7 +183,17 @@ class ExtendedWindowStatus(SensorEntity, RestoreEntity):
             else:
                 self._attr_available = True
                 self._attr_native_value = enum_state
-                self._attr_icon = enum_icon(enum_state, self._window_type)
+                # For skylights with angle configuration, derive the icon from
+                # the actual opening percentage so skylight-half is reachable.
+                if (
+                    self._window_type == WINDOW_TYPE_SKYLIGHT
+                    and self._wings
+                    and self._wings[0].get("angle_closed") is not None
+                ):
+                    pct = compute_opening_percent(self.hass, self._wings[0])
+                    self._attr_icon = skylight_icon(pct)
+                else:
+                    self._attr_icon = enum_icon(enum_state, self._window_type)
         except Exception:
             _LOGGER.exception("Unexpected error updating %s", self.entity_id)
             self._attr_available = False
