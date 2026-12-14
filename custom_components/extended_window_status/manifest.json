@@ -1,8 +1,8 @@
 {
     "domain": "extended_window_status",
     "name": "Extended window status",
-    "codeowners": ["@mhelff"],
     "categories": ["helpers"],
+    "codeowners": ["@mhelff"],
     "config_flow": true,
     "dependencies": ["frontend", "http"],
     "documentation": "https://github.com/mhelff/extended_window_status",
