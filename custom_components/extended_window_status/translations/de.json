@@ -20,10 +20,9 @@
     "step": {
       "user": {
         "title": "Erweiterter Fensterstatus",
-        "description": "Name und Typ des Fensters oder der Tür.",
+        "description": "Typ des Fensters oder der Tür auswählen.",
         "data": {
-          "name": "Name",
-          "window_type": "Fenstertyp"
+          "window_type": "Typ"
         }
       },
       "wing": {
@@ -57,6 +56,13 @@
           "primary_entity": "Öffnungs-/Schließsensor",
           "secondary_entity": "Positionssensor"
         }
+      },
+      "name": {
+        "title": "Name",
+        "description": "Gib diesem Fenster oder dieser Tür einen Namen. Der Vorschlag basiert auf dem ersten Sensor.",
+        "data": {
+          "name": "Name"
+        }
       }
     },
     "error": {
@@ -73,10 +79,9 @@
     "step": {
       "init": {
         "title": "Erweiterter Fensterstatus",
-        "description": "Name oder Typ des Fensters oder der Tür ändern.",
+        "description": "Typ des Fensters oder der Tür auswählen.",
         "data": {
-          "name": "Name",
-          "window_type": "Fenstertyp"
+          "window_type": "Typ"
         }
       },
       "wing": {
@@ -109,6 +114,13 @@
         "data": {
           "primary_entity": "Öffnungs-/Schließsensor",
           "secondary_entity": "Positionssensor"
+        }
+      },
+      "name": {
+        "title": "Name",
+        "description": "Gib diesem Fenster oder dieser Tür einen Namen. Der Vorschlag basiert auf dem ersten Sensor.",
+        "data": {
+          "name": "Name"
         }
       }
     },

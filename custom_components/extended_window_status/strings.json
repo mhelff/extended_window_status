@@ -20,9 +20,8 @@
     "step": {
       "user": {
         "title": "Extended window status",
-        "description": "Enter a name and select the type of window or door.",
+        "description": "Select the type of window or door.",
         "data": {
-          "name": "Name",
           "window_type": "Type"
         }
       },
@@ -57,6 +56,13 @@
           "primary_entity": "Open / close sensor",
           "secondary_entity": "Position sensor"
         }
+      },
+      "name": {
+        "title": "Name",
+        "description": "Give this window or door a name. The suggestion is based on the first sensor.",
+        "data": {
+          "name": "Name"
+        }
       }
     },
     "error": {
@@ -73,9 +79,8 @@
     "step": {
       "init": {
         "title": "Extended window status",
-        "description": "Change the name or type of the window or door.",
+        "description": "Select the type of window or door.",
         "data": {
-          "name": "Name",
           "window_type": "Type"
         }
       },
@@ -109,6 +114,13 @@
         "data": {
           "primary_entity": "Open / close sensor",
           "secondary_entity": "Position sensor"
+        }
+      },
+      "name": {
+        "title": "Name",
+        "description": "Give this window or door a name. The suggestion is based on the first sensor.",
+        "data": {
+          "name": "Name"
         }
       }
     },
