@@ -34,6 +34,15 @@
           "secondary_entity": "Secondary sensor (rotation or second binary)"
         }
       },
+      "wing_single": {
+        "title": "Wing sensor",
+        "description": "Select the sensor type and entity(ies). The secondary sensor is required for all types except 'Simple binary sensor'.",
+        "data": {
+          "sensor_type": "Sensor type",
+          "primary_entity": "Primary sensor (open/closed)",
+          "secondary_entity": "Secondary sensor (rotation or second binary)"
+        }
+      },
       "num_wings": {
         "title": "Number of panels",
         "description": "How many independently opening panels does the {window_type} have?",
@@ -87,6 +96,15 @@
       "wing": {
         "title": "Wing: {wing_name}",
         "description": "Update the sensor type and entity(ies) for wing {wing_name}.",
+        "data": {
+          "sensor_type": "Sensor type",
+          "primary_entity": "Primary sensor (open/closed)",
+          "secondary_entity": "Secondary sensor (rotation or second binary)"
+        }
+      },
+      "wing_single": {
+        "title": "Wing sensor",
+        "description": "Update the sensor type and entity(ies).",
         "data": {
           "sensor_type": "Sensor type",
           "primary_entity": "Primary sensor (open/closed)",

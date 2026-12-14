@@ -329,12 +329,24 @@ class ExtendedWindowStatusConfigFlow(ConfigFlow, domain=DOMAIN):
                     return await self.async_step_name()
                 return await self.async_step_wing()
 
+        if num_wings == 1:
+            return self.async_show_form(
+                step_id="wing_single",
+                data_schema=_wing_schema(window_type),
+                errors=errors,
+            )
         return self.async_show_form(
             step_id="wing",
             data_schema=_wing_schema(window_type),
             errors=errors,
             description_placeholders=_wing_placeholders(num_wings, wing_idx),
         )
+
+    async def async_step_wing_single(
+        self, user_input: dict[str, Any] | None = None
+    ) -> ConfigFlowResult:
+        """Single-wing tilt: forward to wing handler (no wing-name label)."""
+        return await self.async_step_wing(user_input)
 
     # -- Last step: name (pre-filled from first sensor) ----------------------
 
@@ -539,12 +551,24 @@ class ExtendedWindowStatusOptionsFlow(OptionsFlow):
                 return await self.async_step_wing()
 
         defaults = existing[wing_idx] if wing_idx < len(existing) else {}
+        if num_wings == 1:
+            return self.async_show_form(
+                step_id="wing_single",
+                data_schema=_wing_schema(window_type, defaults),
+                errors=errors,
+            )
         return self.async_show_form(
             step_id="wing",
             data_schema=_wing_schema(window_type, defaults),
             errors=errors,
             description_placeholders=_wing_placeholders(num_wings, wing_idx),
         )
+
+    async def async_step_wing_single(
+        self, user_input: dict[str, Any] | None = None
+    ) -> ConfigFlowResult:
+        """Single-wing tilt: forward to wing handler (no wing-name label)."""
+        return await self.async_step_wing(user_input)
 
     # -- Last step: name -----------------------------------------------------
 
