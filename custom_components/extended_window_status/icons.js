@@ -47,13 +47,13 @@ const ICONS = {
   "sliding-right-open": "M10 13H8V11H10V13 M21 19V21H3V19H4V5C4 3.9 4.9 3 6 3H18C19.1 3 20 3.9 20 5V19H21 M11 5H6V19H11V5",
   "sliding-open": "M6 11V13H4V11H6 M22 5H17V19H22V5 M7 5H2L2 19H7V5 M22 3C23.11 3 24 3.89 24 5V21H0V5C0 3.89 .894 3 2 3H9V19H15V3H22 M20 11H18V13H20V11Z",
   "left-tilted_center-tilted_right-tilted": "M1 3h22v17H1z M2.5 5v13H8V5z M9.25 5v13h5.5V5z M16 5v13h5.5V5z M0 20h24v2H0z M3.9 9.5 L6.6 9.5 L7.25 17 L3.25 17Z M4.81 10.5 L4.34 16 L6.16 16 L5.69 10.5Z M10.65 9.5 L13.35 9.5 L14 17 L10 17Z M11.56 10.5 L11.09 16 L12.91 16 L12.44 10.5Z M17.4 9.5 L20.1 9.5 L20.75 17 L16.75 17Z M18.31 10.5 L17.84 16 L19.66 16 L19.19 10.5Z",
-  // --- Skylight / Velux icons — top-down perspective, panel hinged at top ---
-  // Closed:    cross-divided pane, panel flush in frame
-  // Half-open: trapezoidal panel (top full-width, bottom narrower), gap visible below
-  // Open:      very thin strip at top (nearly-vertical panel), large gap below
-  "skylight-closed": "M2 3h20v18H2z M20 5H4v14h16z M2 11h20v2H2z M11 3h2v18h-2z",
-  "skylight-half":   "M2 3h20v18H2z M20 5H4v14h16z M4 5h16l-2 9H6z",
-  "skylight-open":   "M2 3h20v18H2z M20 5H4v14h16z M4 5h16l-5 3H9z",
+  // --- Skylight / Velux icons — based on cbi:tilt-window-* visual style ---
+  // Closed:    exact cbi:tilt-window-closed path  (panel flush/flat)
+  // Half-open: intermediate — panel lifted to y≈14 (halfway between closed and open)
+  // Open:      exact cbi:tilt-window-opened path  (panel significantly raised)
+  "skylight-closed": "m21.345 2.167-9.177.657-4.588 7.537L2 19.212l9.294 1.5ZM3.252 18.705l9.568-14.9 6.861-.56-.223.388s-6.438.551-6.471.514L3.662 18.766Zm.8.117 9.101-14.363 6.098-.403-8.4 15.812ZM21.671 2.165 11.484 20.964l-9.397-1.559.898.791 9.179 1.639L22 2.82Z",
+  "skylight-half":   "m21.345 2.167-9.177.657-4.588 4.4L2 14l9.294 1.5ZM3.252 14.705l9.568-11.9 6.861-.56-.223.388s-6.438.551-6.471.514L3.662 14.766Zm.8.117 9.101-11.3 6.098-.403-8.4 11.8ZM21.671 2.165 11.484 15.964l-9.397-1.559.898.791 9.179 1.639L22 2.82Z",
+  "skylight-open":   "m19.4 8.404-.258.441h.17l.674-.456Zm-2.847 2.626.163-.287-6.678 3.652-7.993-.52.069.205 7.928.669Zm-.207.307-1.112.617-3.615 6.536-5.674-.886 1.181-2.097-.287-.041-1.266 2.073-.285-.042 1.326-2.067-.758-.1-1.746 2.603 8.065 1.39Zm4.542-7.546-8.622 15.85-8.064-1.389.834.833 8.065 1.391 8.064-16.129ZM16.93 8.404h-1.848L4.634 13.32l1.008.018 9.556-4.487 1.464.019Zm1.733 1.505-.691 1.35L22 8.796v-.834Zm-4.258 3.321.642-1.096-4.94 2.878-7.296-.654.279.556 7.23.834Zm4.327-3.532 3.09-1.782-2.279.045-.047.207 1.269-.035-1.781 1.046Zm-1.903.789 3.936-6.963-7.943.822-3.893 6.119L2 13.656l8.038.505ZM3.711 13.53l6.329-3.062 3.246-5.418 6.155-.568-.101.225-5.917.546-3.027 5.068 4.569-2.137 2.062-.009.142-.211H14.77l-3.498 1.601 2.363-3.821 5.412-.479-3.241 5.259-6.042 3.278Z",
   "left-tilted_right-closed": "M2 3h20v17H2z M4 5v13h7.25V5z M12.75 5v13H20V5z M0 20h24v2H0z M5.8 9.5H9.45L10.25 17H5Z M6.92 10.75L6.375 15.75H8.875L8.32 10.75Z M13.75 6H19v11h-5.25z M15 7.25v8.5h2.75V7.25z",
   "left-tilted_right-open": "M2 3h20v17H2z M4 5v13h7.25V5z M12.75 5v13H20V5z M0 20h24v2H0z M5.8 9.5H9.45L10.25 17H5Z M6.92 10.75L6.375 15.75H8.875L8.32 10.75Z M20 5V18L16.5 16V7Z M18.9 6.8L17.5 7.6V15.4L18.9 16.2Z",
   "left-tilted_right-tilted": "M2 3h20v17H2z M4 5v13h7.25V5z M12.75 5v13H20V5z M0 20h24v2H0z M5.8 9.5H9.45L10.25 17H5Z M6.92 10.75L6.375 15.75H8.875L8.32 10.75Z M14.55 9.5H18.2L19 17H13.75Z M15.68 10.75L15.125 15.75H17.625L17.08 10.75Z",
