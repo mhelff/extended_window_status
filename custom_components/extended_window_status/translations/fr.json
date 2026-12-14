@@ -79,6 +79,39 @@
         "data": {
           "primary_entity": "Capteur de contact"
         }
+      },
+      "simple_wings": {
+        "title": "Capteurs des vantaux",
+        "description": "Sélectionnez le capteur de contact pour chaque vantail.",
+        "data": {
+          "left_entity": "Vantail gauche",
+          "right_entity": "Vantail droit",
+          "center_entity": "Vantail central"
+        }
+      },
+      "tilt_wings": {
+        "title": "Capteurs des vantaux",
+        "description": "Sélectionnez le type de capteur et les entités pour chaque vantail.",
+        "data": {
+          "left_sensor_type": "Vantail gauche — type de capteur",
+          "left_primary": "Vantail gauche — capteur de contact",
+          "left_secondary": "Vantail gauche — capteur secondaire",
+          "right_sensor_type": "Vantail droit — type de capteur",
+          "right_primary": "Vantail droit — capteur de contact",
+          "right_secondary": "Vantail droit — capteur secondaire",
+          "center_sensor_type": "Vantail central — type de capteur",
+          "center_primary": "Vantail central — capteur de contact",
+          "center_secondary": "Vantail central — capteur secondaire"
+        }
+      },
+      "tilt_wing": {
+        "title": "Type de capteur et entités",
+        "description": "Sélectionnez le type de capteur et les entités pour cette fenêtre oscillo-battante.",
+        "data": {
+          "sensor_type": "Type de capteur",
+          "primary_entity": "Capteur de contact",
+          "secondary_entity": "Capteur secondaire"
+        }
       }
     },
     "error": {
@@ -153,6 +186,39 @@
         "description": "Sélectionnez le capteur de contact (ouvert / fermé).",
         "data": {
           "primary_entity": "Capteur de contact"
+        }
+      },
+      "simple_wings": {
+        "title": "Capteurs des vantaux",
+        "description": "Sélectionnez le capteur de contact pour chaque vantail.",
+        "data": {
+          "left_entity": "Vantail gauche",
+          "right_entity": "Vantail droit",
+          "center_entity": "Vantail central"
+        }
+      },
+      "tilt_wings": {
+        "title": "Capteurs des vantaux",
+        "description": "Sélectionnez le type de capteur et les entités pour chaque vantail.",
+        "data": {
+          "left_sensor_type": "Vantail gauche — type de capteur",
+          "left_primary": "Vantail gauche — capteur de contact",
+          "left_secondary": "Vantail gauche — capteur secondaire",
+          "right_sensor_type": "Vantail droit — type de capteur",
+          "right_primary": "Vantail droit — capteur de contact",
+          "right_secondary": "Vantail droit — capteur secondaire",
+          "center_sensor_type": "Vantail central — type de capteur",
+          "center_primary": "Vantail central — capteur de contact",
+          "center_secondary": "Vantail central — capteur secondaire"
+        }
+      },
+      "tilt_wing": {
+        "title": "Type de capteur et entités",
+        "description": "Sélectionnez le type de capteur et les entités pour cette fenêtre oscillo-battante.",
+        "data": {
+          "sensor_type": "Type de capteur",
+          "primary_entity": "Capteur de contact",
+          "secondary_entity": "Capteur secondaire"
         }
       }
     },

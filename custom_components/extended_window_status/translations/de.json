@@ -79,6 +79,39 @@
         "data": {
           "primary_entity": "Kontaktsensor"
         }
+      },
+      "simple_wings": {
+        "title": "Flügelsensoren",
+        "description": "Kontaktsensor für jeden Flügel auswählen.",
+        "data": {
+          "left_entity": "Linker Flügel",
+          "right_entity": "Rechter Flügel",
+          "center_entity": "Mittlerer Flügel"
+        }
+      },
+      "tilt_wings": {
+        "title": "Flügelsensoren",
+        "description": "Sensortyp und Sensoren für jeden Flügel auswählen.",
+        "data": {
+          "left_sensor_type": "Linker Flügel – Sensortyp",
+          "left_primary": "Linker Flügel – Kontaktsensor",
+          "left_secondary": "Linker Flügel – Sekundärsensor",
+          "right_sensor_type": "Rechter Flügel – Sensortyp",
+          "right_primary": "Rechter Flügel – Kontaktsensor",
+          "right_secondary": "Rechter Flügel – Sekundärsensor",
+          "center_sensor_type": "Mittlerer Flügel – Sensortyp",
+          "center_primary": "Mittlerer Flügel – Kontaktsensor",
+          "center_secondary": "Mittlerer Flügel – Sekundärsensor"
+        }
+      },
+      "tilt_wing": {
+        "title": "Sensortyp und Sensoren",
+        "description": "Sensortyp und Sensoren für dieses Kippfenster auswählen.",
+        "data": {
+          "sensor_type": "Sensortyp",
+          "primary_entity": "Kontaktsensor",
+          "secondary_entity": "Sekundärsensor"
+        }
       }
     },
     "error": {
@@ -153,6 +186,39 @@
         "description": "Kontaktsensor (offen / geschlossen) auswählen.",
         "data": {
           "primary_entity": "Kontaktsensor"
+        }
+      },
+      "simple_wings": {
+        "title": "Flügelsensoren",
+        "description": "Kontaktsensor für jeden Flügel auswählen.",
+        "data": {
+          "left_entity": "Linker Flügel",
+          "right_entity": "Rechter Flügel",
+          "center_entity": "Mittlerer Flügel"
+        }
+      },
+      "tilt_wings": {
+        "title": "Flügelsensoren",
+        "description": "Sensortyp und Sensoren für jeden Flügel auswählen.",
+        "data": {
+          "left_sensor_type": "Linker Flügel – Sensortyp",
+          "left_primary": "Linker Flügel – Kontaktsensor",
+          "left_secondary": "Linker Flügel – Sekundärsensor",
+          "right_sensor_type": "Rechter Flügel – Sensortyp",
+          "right_primary": "Rechter Flügel – Kontaktsensor",
+          "right_secondary": "Rechter Flügel – Sekundärsensor",
+          "center_sensor_type": "Mittlerer Flügel – Sensortyp",
+          "center_primary": "Mittlerer Flügel – Kontaktsensor",
+          "center_secondary": "Mittlerer Flügel – Sekundärsensor"
+        }
+      },
+      "tilt_wing": {
+        "title": "Sensortyp und Sensoren",
+        "description": "Sensortyp und Sensoren für dieses Kippfenster auswählen.",
+        "data": {
+          "sensor_type": "Sensortyp",
+          "primary_entity": "Kontaktsensor",
+          "secondary_entity": "Sekundärsensor"
         }
       }
     },

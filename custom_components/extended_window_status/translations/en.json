@@ -79,6 +79,39 @@
         "data": {
           "primary_entity": "Contact sensor"
         }
+      },
+      "simple_wings": {
+        "title": "Wing sensors",
+        "description": "Select the contact sensor for each wing.",
+        "data": {
+          "left_entity": "Left wing",
+          "right_entity": "Right wing",
+          "center_entity": "Center wing"
+        }
+      },
+      "tilt_wings": {
+        "title": "Wing sensors",
+        "description": "Select the sensor type and entities for each wing.",
+        "data": {
+          "left_sensor_type": "Left wing — sensor type",
+          "left_primary": "Left wing — contact sensor",
+          "left_secondary": "Left wing — secondary sensor",
+          "right_sensor_type": "Right wing — sensor type",
+          "right_primary": "Right wing — contact sensor",
+          "right_secondary": "Right wing — secondary sensor",
+          "center_sensor_type": "Center wing — sensor type",
+          "center_primary": "Center wing — contact sensor",
+          "center_secondary": "Center wing — secondary sensor"
+        }
+      },
+      "tilt_wing": {
+        "title": "Sensor type and entities",
+        "description": "Select the sensor type and entities for this tilt window.",
+        "data": {
+          "sensor_type": "Sensor type",
+          "primary_entity": "Contact sensor",
+          "secondary_entity": "Secondary sensor"
+        }
       }
     },
     "error": {
@@ -153,6 +186,39 @@
         "description": "Select the open / close contact sensor.",
         "data": {
           "primary_entity": "Contact sensor"
+        }
+      },
+      "simple_wings": {
+        "title": "Wing sensors",
+        "description": "Select the contact sensor for each wing.",
+        "data": {
+          "left_entity": "Left wing",
+          "right_entity": "Right wing",
+          "center_entity": "Center wing"
+        }
+      },
+      "tilt_wings": {
+        "title": "Wing sensors",
+        "description": "Select the sensor type and entities for each wing.",
+        "data": {
+          "left_sensor_type": "Left wing — sensor type",
+          "left_primary": "Left wing — contact sensor",
+          "left_secondary": "Left wing — secondary sensor",
+          "right_sensor_type": "Right wing — sensor type",
+          "right_primary": "Right wing — contact sensor",
+          "right_secondary": "Right wing — secondary sensor",
+          "center_sensor_type": "Center wing — sensor type",
+          "center_primary": "Center wing — contact sensor",
+          "center_secondary": "Center wing — secondary sensor"
+        }
+      },
+      "tilt_wing": {
+        "title": "Sensor type and entities",
+        "description": "Select the sensor type and entities for this tilt window.",
+        "data": {
+          "sensor_type": "Sensor type",
+          "primary_entity": "Contact sensor",
+          "secondary_entity": "Secondary sensor"
         }
       }
     },
