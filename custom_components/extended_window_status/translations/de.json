@@ -49,6 +49,14 @@
           "left_entity": "Linkes Paneel",
           "right_entity": "Rechtes Paneel"
         }
+      },
+      "skylight": {
+        "title": "Dachfenster-Sensoren",
+        "description": "Kontaktsensor (offen/geschlossen) und Positionssensor (Rotationswinkel) auswählen.",
+        "data": {
+          "primary_entity": "Öffnungs-/Schließsensor",
+          "secondary_entity": "Positionssensor"
+        }
       }
     },
     "error": {
@@ -93,6 +101,14 @@
         "data": {
           "left_entity": "Linkes Paneel",
           "right_entity": "Rechtes Paneel"
+        }
+      },
+      "skylight": {
+        "title": "Dachfenster-Sensoren",
+        "description": "Kontaktsensor (offen/geschlossen) und Positionssensor (Rotationswinkel) auswählen.",
+        "data": {
+          "primary_entity": "Öffnungs-/Schließsensor",
+          "secondary_entity": "Positionssensor"
         }
       }
     },

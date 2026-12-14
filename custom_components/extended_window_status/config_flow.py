@@ -32,12 +32,6 @@ _LOGGER = logging.getLogger(__name__)
 # Sensor types that require a secondary entity
 _NEEDS_SECONDARY = {SENSOR_TYPE_ROTARY, SENSOR_TYPE_DOUBLE}
 
-# Window types whose panel count is fixed (no num_wings step needed)
-# Sliding is handled by its own combined step (_sliding_schema), not listed here.
-_FIXED_WINGS: dict[str, int] = {
-    WINDOW_TYPE_SKYLIGHT: 1,
-}
-
 
 # ---------------------------------------------------------------------------
 # Shared schema helpers
@@ -92,7 +86,7 @@ def _num_wings_schema(window_type: str, defaults: dict | None = None) -> vol.Sch
 
 
 def _wing_schema(window_type: str, defaults: dict | None = None) -> vol.Schema:
-    """Per-wing step: sensor type + entities."""
+    """Per-wing step: sensor type + entities (simple / tilt windows)."""
     d = defaults or {}
     default_type = SENSOR_TYPES_FOR[window_type][0]
     schema = vol.Schema(
@@ -115,7 +109,6 @@ def _wing_schema(window_type: str, defaults: dict | None = None) -> vol.Schema:
             ): selector({"entity": {"domain": ["binary_sensor", "input_boolean"]}}),
         }
     )
-    # Only add secondary_entity when at least one available sensor type needs it.
     if any(st in _NEEDS_SECONDARY for st in SENSOR_TYPES_FOR[window_type]):
         schema = schema.extend(
             {
@@ -127,8 +120,23 @@ def _wing_schema(window_type: str, defaults: dict | None = None) -> vol.Schema:
     return schema
 
 
+def _skylight_schema(defaults: dict | None = None) -> vol.Schema:
+    """Single-page skylight: open/close contact + rotation sensor (always rotary)."""
+    d = defaults or {}
+    return vol.Schema(
+        {
+            vol.Required(
+                "primary_entity", default=d.get("primary_entity")
+            ): selector({"entity": {"domain": ["binary_sensor", "input_boolean"]}}),
+            vol.Required(
+                "secondary_entity", default=d.get("secondary_entity")
+            ): selector({"entity": {}}),
+        }
+    )
+
+
 def _sliding_schema(defaults: dict | None = None) -> vol.Schema:
-    """Single-page schema for sliding doors: left and right panel entity."""
+    """Single-page sliding door: left + right panel sensor (always simple_binary)."""
     d = defaults or {}
     entity_sel = selector({"entity": {"domain": ["binary_sensor", "input_boolean"]}})
     return vol.Schema(
@@ -140,7 +148,8 @@ def _sliding_schema(defaults: dict | None = None) -> vol.Schema:
 
 
 def _init_temp(
-    name: str, window_type: str, num_wings: int, existing_wings: list | None = None) -> dict[str, Any]:
+    name: str, window_type: str, num_wings: int, existing_wings: list | None = None
+) -> dict[str, Any]:
     return {
         CONF_NAME: name,
         "window_type": window_type,
@@ -188,15 +197,13 @@ class ExtendedWindowStatusConfigFlow(ConfigFlow, domain=DOMAIN):
             if not name:
                 errors[CONF_NAME] = "name_empty"
             else:
-                fixed = _FIXED_WINGS.get(window_type)
+                self._temp_data: dict[str, Any] = _init_temp(name, window_type, 0)
                 if window_type == WINDOW_TYPE_SLIDING:
-                    self._temp_data: dict[str, Any] = _init_temp(name, window_type, 2)
+                    self._temp_data["num_wings"] = 2
                     return await self.async_step_sliding()
-                elif fixed is not None:
-                    # Skylight: fixed panel count → skip num_wings step.
-                    self._temp_data = _init_temp(name, window_type, fixed)
-                    return await self.async_step_wing()
-                self._temp_data = _init_temp(name, window_type, 0)
+                if window_type == WINDOW_TYPE_SKYLIGHT:
+                    self._temp_data["num_wings"] = 1
+                    return await self.async_step_skylight()
                 return await self.async_step_num_wings()
 
         return self.async_show_form(
@@ -205,21 +212,55 @@ class ExtendedWindowStatusConfigFlow(ConfigFlow, domain=DOMAIN):
             errors=errors,
         )
 
-    # -- Sliding door: single combined step ----------------------------------
+    # -- Skylight: open/close + rotation (single page) -----------------------
+
+    async def async_step_skylight(
+        self, user_input: dict[str, Any] | None = None
+    ) -> ConfigFlowResult:
+        """Skylight: binary contact + rotation sensor, sensor type always rotary."""
+        errors: dict[str, str] = {}
+
+        if user_input is not None:
+            primary = user_input["primary_entity"]
+            secondary = user_input["secondary_entity"]
+            for existing in self._async_current_entries():
+                existing_data = {**existing.data, **existing.options}
+                if primary in {
+                    w["primary_entity"] for w in existing_data.get("wings", [])
+                }:
+                    return self.async_abort(reason="already_configured")
+            return self.async_create_entry(
+                title=self._temp_data[CONF_NAME],
+                data={
+                    CONF_NAME: self._temp_data[CONF_NAME],
+                    "window_type": WINDOW_TYPE_SKYLIGHT,
+                    "wings": [
+                        {
+                            "sensor_type": SENSOR_TYPE_ROTARY,
+                            "primary_entity": primary,
+                            "secondary_entity": secondary,
+                        }
+                    ],
+                },
+            )
+
+        return self.async_show_form(
+            step_id="skylight",
+            data_schema=_skylight_schema(),
+            errors=errors,
+        )
+
+    # -- Sliding door: left + right panel (single page) ----------------------
 
     async def async_step_sliding(
         self, user_input: dict[str, Any] | None = None
     ) -> ConfigFlowResult:
-        """Single page for sliding doors: select both panel sensors at once."""
+        """Sliding door: two binary sensors, sensor type always simple_binary."""
         errors: dict[str, str] = {}
 
         if user_input is not None:
             left = user_input["left_entity"]
             right = user_input["right_entity"]
-            wings = [
-                {"sensor_type": SENSOR_TYPE_SIMPLE, "primary_entity": left, "secondary_entity": None},
-                {"sensor_type": SENSOR_TYPE_SIMPLE, "primary_entity": right, "secondary_entity": None},
-            ]
             for existing in self._async_current_entries():
                 existing_data = {**existing.data, **existing.options}
                 if {left, right} & {
@@ -231,7 +272,10 @@ class ExtendedWindowStatusConfigFlow(ConfigFlow, domain=DOMAIN):
                 data={
                     CONF_NAME: self._temp_data[CONF_NAME],
                     "window_type": WINDOW_TYPE_SLIDING,
-                    "wings": wings,
+                    "wings": [
+                        {"sensor_type": SENSOR_TYPE_SIMPLE, "primary_entity": left, "secondary_entity": None},
+                        {"sensor_type": SENSOR_TYPE_SIMPLE, "primary_entity": right, "secondary_entity": None},
+                    ],
                 },
             )
 
@@ -240,6 +284,8 @@ class ExtendedWindowStatusConfigFlow(ConfigFlow, domain=DOMAIN):
             data_schema=_sliding_schema(),
             errors=errors,
         )
+
+    # -- Step 2: panel count (simple / tilt only) ----------------------------
 
     async def async_step_num_wings(
         self, user_input: dict[str, Any] | None = None
@@ -267,7 +313,7 @@ class ExtendedWindowStatusConfigFlow(ConfigFlow, domain=DOMAIN):
             description_placeholders={"window_type": window_type},
         )
 
-    # -- Step 3+: per-wing sensor config -------------------------------------
+    # -- Step 3+: per-wing sensor config (simple / tilt only) ----------------
 
     async def async_step_wing(
         self, user_input: dict[str, Any] | None = None
@@ -356,18 +402,13 @@ class ExtendedWindowStatusOptionsFlow(OptionsFlow):
             if not name:
                 errors[CONF_NAME] = "name_empty"
             else:
-                fixed = _FIXED_WINGS.get(window_type)
+                self._temp_data: dict[str, Any] = _init_temp(name, window_type, 0, existing_wings)
                 if window_type == WINDOW_TYPE_SLIDING:
-                    self._temp_data: dict[str, Any] = _init_temp(
-                        name, window_type, 2, existing_wings
-                    )
+                    self._temp_data["num_wings"] = 2
                     return await self.async_step_sliding()
-                elif fixed is not None:
-                    self._temp_data = _init_temp(
-                        name, window_type, fixed, existing_wings
-                    )
-                    return await self.async_step_wing()
-                self._temp_data = _init_temp(name, window_type, 0, existing_wings)
+                if window_type == WINDOW_TYPE_SKYLIGHT:
+                    self._temp_data["num_wings"] = 1
+                    return await self.async_step_skylight()
                 return await self.async_step_num_wings()
 
         defaults = {
@@ -380,28 +421,62 @@ class ExtendedWindowStatusOptionsFlow(OptionsFlow):
             errors=errors,
         )
 
-    # -- Sliding door: single combined step ----------------------------------
+    # -- Skylight: open/close + rotation (single page) -----------------------
+
+    async def async_step_skylight(
+        self, user_input: dict[str, Any] | None = None
+    ) -> ConfigFlowResult:
+        """Skylight: binary contact + rotation sensor, sensor type always rotary."""
+        errors: dict[str, str] = {}
+        existing = self._temp_data.get("existing_wings", [])
+
+        if user_input is not None:
+            return self.async_create_entry(
+                title=self._temp_data[CONF_NAME],
+                data={
+                    CONF_NAME: self._temp_data[CONF_NAME],
+                    "window_type": WINDOW_TYPE_SKYLIGHT,
+                    "wings": [
+                        {
+                            "sensor_type": SENSOR_TYPE_ROTARY,
+                            "primary_entity": user_input["primary_entity"],
+                            "secondary_entity": user_input["secondary_entity"],
+                        }
+                    ],
+                },
+            )
+
+        defaults = {}
+        if existing:
+            defaults["primary_entity"] = existing[0].get("primary_entity")
+            defaults["secondary_entity"] = existing[0].get("secondary_entity")
+        return self.async_show_form(
+            step_id="skylight",
+            data_schema=_skylight_schema(defaults),
+            errors=errors,
+        )
+
+    # -- Sliding door: left + right panel (single page) ----------------------
 
     async def async_step_sliding(
         self, user_input: dict[str, Any] | None = None
     ) -> ConfigFlowResult:
-        """Single page for sliding doors: select both panel sensors at once."""
+        """Sliding door: two binary sensors, sensor type always simple_binary."""
         errors: dict[str, str] = {}
         existing = self._temp_data.get("existing_wings", [])
 
         if user_input is not None:
             left = user_input["left_entity"]
             right = user_input["right_entity"]
-            wings = [
-                {"sensor_type": SENSOR_TYPE_SIMPLE, "primary_entity": left, "secondary_entity": None},
-                {"sensor_type": SENSOR_TYPE_SIMPLE, "primary_entity": right, "secondary_entity": None},
-            ]
             return self.async_create_entry(
                 title=self._temp_data[CONF_NAME],
                 data={
                     CONF_NAME: self._temp_data[CONF_NAME],
                     "window_type": WINDOW_TYPE_SLIDING,
-                    "wings": wings,
+                    "wings": [
+                        {"sensor_type": SENSOR_TYPE_SIMPLE, "primary_entity": left, "secondary_entity": None},
+                        {"sensor_type": SENSOR_TYPE_SIMPLE, "primary_entity": right, "secondary_entity": None},
+                    ],
                 },
             )
 
@@ -445,7 +520,7 @@ class ExtendedWindowStatusOptionsFlow(OptionsFlow):
             description_placeholders={"window_type": window_type},
         )
 
-    # -- Step 3+: per-wing sensor config -------------------------------------
+    # -- Step 3+: per-wing sensor config (simple / tilt only) ----------------
 
     async def async_step_wing(
         self, user_input: dict[str, Any] | None = None

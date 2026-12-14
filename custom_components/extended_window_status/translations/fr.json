@@ -49,6 +49,14 @@
           "left_entity": "Vantail gauche",
           "right_entity": "Vantail droit"
         }
+      },
+      "skylight": {
+        "title": "Capteurs de fenêtre de toit",
+        "description": "Sélectionnez le capteur de contact (ouvert/fermé) et le capteur de position (angle d'ouverture).",
+        "data": {
+          "primary_entity": "Capteur ouverture / fermeture",
+          "secondary_entity": "Capteur de position"
+        }
       }
     },
     "error": {
@@ -93,6 +101,14 @@
         "data": {
           "left_entity": "Vantail gauche",
           "right_entity": "Vantail droit"
+        }
+      },
+      "skylight": {
+        "title": "Capteurs de fenêtre de toit",
+        "description": "Sélectionnez le capteur de contact (ouvert/fermé) et le capteur de position (angle d'ouverture).",
+        "data": {
+          "primary_entity": "Capteur ouverture / fermeture",
+          "secondary_entity": "Capteur de position"
         }
       }
     },

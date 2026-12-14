@@ -49,6 +49,14 @@
           "left_entity": "Left panel sensor",
           "right_entity": "Right panel sensor"
         }
+      },
+      "skylight": {
+        "title": "Skylight sensors",
+        "description": "Select the contact sensor (open/closed) and the position sensor (rotation/opening angle).",
+        "data": {
+          "primary_entity": "Open / close sensor",
+          "secondary_entity": "Position sensor"
+        }
       }
     },
     "error": {
@@ -93,6 +101,14 @@
         "data": {
           "left_entity": "Left panel sensor",
           "right_entity": "Right panel sensor"
+        }
+      },
+      "skylight": {
+        "title": "Skylight sensors",
+        "description": "Select the contact sensor (open/closed) and the position sensor (rotation/opening angle).",
+        "data": {
+          "primary_entity": "Open / close sensor",
+          "secondary_entity": "Position sensor"
         }
       }
     },
