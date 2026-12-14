@@ -17,6 +17,7 @@ from homeassistant.helpers.restore_state import RestoreEntity
 from .const import (
     DOMAIN,
     STATE_CLOSED,
+    STATE_HALF_OPEN,
     STATE_OPEN,
     STATE_TILTED,
     WINDOW_TYPE_SKYLIGHT,
@@ -56,6 +57,18 @@ async def async_setup_entry(
         model="Virtual window sensor",
     )
 
+    # For skylights with angle config the state is closed/half-open/open (no tilted).
+    skylight_with_angles = (
+        window_type == WINDOW_TYPE_SKYLIGHT
+        and len(wings) == 1
+        and wings[0].get("angle_closed") is not None
+    )
+    enum_options = (
+        [STATE_CLOSED, STATE_HALF_OPEN, STATE_OPEN]
+        if skylight_with_angles
+        else wing_enum_options(wing_names)
+    )
+
     entities: list[SensorEntity] = [
         ExtendedWindowStatus(
             uid_base=uid_base,
@@ -63,6 +76,7 @@ async def async_setup_entry(
             wings=wings,
             wing_names=wing_names,
             window_type=window_type,
+            options=enum_options,
         )
     ]
     if num_wings > 1:
@@ -117,6 +131,7 @@ class ExtendedWindowStatus(SensorEntity, RestoreEntity):
         wings: list[dict],
         wing_names: list[str],
         window_type: str,
+        options: list[str] | None = None,
     ) -> None:
         self._wings = wings
         self._wing_names = wing_names
@@ -125,7 +140,7 @@ class ExtendedWindowStatus(SensorEntity, RestoreEntity):
 
         self._attr_unique_id = f"{DOMAIN}_{uid_base}"
         self._attr_device_info = device_info
-        self._attr_options: list[str] = wing_enum_options(wing_names)
+        self._attr_options: list[str] = options if options is not None else wing_enum_options(wing_names)
         self._attr_native_value: str | None = None
         self._attr_icon = window_icon(None)
 

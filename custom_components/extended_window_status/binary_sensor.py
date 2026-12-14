@@ -16,6 +16,7 @@ from homeassistant.helpers.restore_state import RestoreEntity
 from .const import (
     DOMAIN,
     STATE_CLOSED,
+    STATE_HALF_OPEN,
     STATE_OPEN,
     STATE_TILTED,
     WINDOW_TYPE_SKYLIGHT,
@@ -160,7 +161,7 @@ class ExtendedWindowBinarySensor(BinarySensorEntity, RestoreEntity):
                 self._attr_icon = window_icon(None)
             else:
                 self._attr_available = True
-                self._attr_is_on = status in (STATE_OPEN, STATE_TILTED)
+                self._attr_is_on = status in (STATE_OPEN, STATE_TILTED, STATE_HALF_OPEN)
                 # For skylights with angle config: use opening_percent for the icon
                 # so skylight-half is reachable, mirroring the sensor entity logic.
                 if (

@@ -12,6 +12,7 @@ from .const import (
     SENSOR_TYPE_ROTARY,
     SENSOR_TYPE_SIMPLE,
     STATE_CLOSED,
+    STATE_HALF_OPEN,
     STATE_OPEN,
     STATE_TILTED,
     WINDOW_TYPE_SKYLIGHT,
@@ -72,9 +73,14 @@ def compute_wing_state(
             return None
         if not base_on:
             return STATE_CLOSED
-        # Skylight with angle config: always STATE_OPEN when binary sensor is on.
-        # The opening percentage is computed separately via compute_opening_percent().
+        # Skylight with angle config: derive state from opening percentage.
+        # Returns half-open (1–50 %) or open (>50 %) instead of STATE_OPEN/TILTED.
         if wing.get("angle_closed") is not None and wing.get("angle_open") is not None:
+            pct = compute_opening_percent(hass, wing)
+            if pct is None:
+                return None  # rotation sensor unavailable
+            if pct <= 50:
+                return STATE_HALF_OPEN
             return STATE_OPEN
         # Legacy / tilt-window rotary: tilted when rotation > 0
         return STATE_TILTED if rotation > 0 else STATE_OPEN
@@ -242,7 +248,11 @@ def enum_icon(enum_key: str | None, window_type: str | None = None) -> str:
         icon = _SLIDING_ICON_MAP.get(enum_key or "", "sliding-closed")
         return f"extwindow:{icon}"
     if window_type == WINDOW_TYPE_SKYLIGHT:
-        return "extwindow:skylight-closed" if enum_key == STATE_CLOSED else "extwindow:skylight-open"
+        if enum_key == STATE_CLOSED:
+            return "extwindow:skylight-closed"
+        if enum_key == STATE_HALF_OPEN:
+            return "extwindow:skylight-half"
+        return "extwindow:skylight-open"
     if not enum_key:
         return "extwindow:closed"
     return f"extwindow:{enum_key}"

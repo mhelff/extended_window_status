@@ -44,6 +44,7 @@ SENSOR_TYPES_FOR: dict[str, list[str]] = {
 STATE_CLOSED = "closed"
 STATE_OPEN = "open"
 STATE_TILTED = "tilted"
+STATE_HALF_OPEN = "half-open"
 
 # Legacy constants — kept for migration only
 MODE_ROTARY_TILT = "rotary_tilt"

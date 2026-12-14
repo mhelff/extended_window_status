@@ -279,14 +279,16 @@
           "left-tilted_center-open_right-tilted": "Links und Rechts Gekippt, Mitte Geöffnet",
           "left-tilted_center-tilted_right-closed": "Links und Mitte Gekippt",
           "left-tilted_center-tilted_right-open": "Links und Mitte Gekippt, Rechts Geöffnet",
-          "left-tilted_center-tilted_right-tilted": "Gekippt"
+          "left-tilted_center-tilted_right-tilted": "Gekippt",
+          "half-open": "Halb geöffnet"
         }
       },
       "wing_state": {
         "state": {
           "closed": "Geschlossen",
           "open": "Geöffnet",
-          "tilted": "Gekippt"
+          "tilted": "Gekippt",
+          "half-open": "Halb geöffnet"
         }
       },
       "skylight_opening_percent": {
