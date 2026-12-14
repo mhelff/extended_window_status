@@ -72,6 +72,13 @@
         "data": {
           "name": "Name"
         }
+      },
+      "simple_wing": {
+        "title": "Kontaktsensor",
+        "description": "Kontaktsensor für Flügel {wing_name} ({num} von {total}) auswählen.",
+        "data": {
+          "primary_entity": "Kontaktsensor"
+        }
       }
     },
     "error": {
@@ -139,6 +146,13 @@
         "description": "Gib diesem Fenster oder dieser Tür einen Namen. Der Vorschlag basiert auf dem ersten Sensor.",
         "data": {
           "name": "Name"
+        }
+      },
+      "simple_wing": {
+        "title": "Kontaktsensor",
+        "description": "Kontaktsensor für Flügel {wing_name} ({num} von {total}) auswählen.",
+        "data": {
+          "primary_entity": "Kontaktsensor"
         }
       }
     },

@@ -72,6 +72,13 @@
         "data": {
           "name": "Nom"
         }
+      },
+      "simple_wing": {
+        "title": "Capteur de contact",
+        "description": "Sélectionnez le capteur de contact pour le vantail {wing_name} ({num} sur {total}).",
+        "data": {
+          "primary_entity": "Capteur de contact"
+        }
       }
     },
     "error": {
@@ -139,6 +146,13 @@
         "description": "Donnez un nom à cette fenêtre ou porte. La suggestion est basée sur le premier capteur.",
         "data": {
           "name": "Nom"
+        }
+      },
+      "simple_wing": {
+        "title": "Capteur de contact",
+        "description": "Sélectionnez le capteur de contact pour le vantail {wing_name} ({num} sur {total}).",
+        "data": {
+          "primary_entity": "Capteur de contact"
         }
       }
     },

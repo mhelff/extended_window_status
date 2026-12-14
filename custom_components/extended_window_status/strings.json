@@ -72,6 +72,13 @@
         "data": {
           "name": "Name"
         }
+      },
+      "simple_wing": {
+        "title": "Contact sensor",
+        "description": "Select the open / close contact sensor for panel {wing_name} ({num} of {total}).",
+        "data": {
+          "primary_entity": "Contact sensor"
+        }
       }
     },
     "error": {
@@ -139,6 +146,13 @@
         "description": "Give this window or door a name. The suggestion is based on the first sensor.",
         "data": {
           "name": "Name"
+        }
+      },
+      "simple_wing": {
+        "title": "Contact sensor",
+        "description": "Select the open / close contact sensor for panel {wing_name} ({num} of {total}).",
+        "data": {
+          "primary_entity": "Contact sensor"
         }
       }
     },
