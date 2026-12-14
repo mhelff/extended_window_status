@@ -3,7 +3,7 @@ from typing import Any, ClassVar
 
 from homeassistant.components.sensor import SensorDeviceClass, SensorEntity
 from homeassistant.config_entries import ConfigEntry
-from homeassistant.const import CONF_NAME
+from homeassistant.const import CONF_NAME, EntityCategory
 from homeassistant.core import Event, HomeAssistant
 from homeassistant.helpers.device_registry import DeviceInfo
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
@@ -165,12 +165,17 @@ class ExtendedWindowStatus(SensorEntity, RestoreEntity):
 
 
 class WingStatusSensor(SensorEntity, RestoreEntity):
-    """Sensor showing the state (closed / open / tilted) of a single wing."""
+    """Sensor showing the state (closed / open / tilted) of a single wing.
+
+    Marked as DIAGNOSTIC so it appears under the Diagnostics section of the
+    device page rather than on the default dashboard.
+    """
 
     _attr_has_entity_name = True
     _attr_translation_key = "wing_state"
     _attr_device_class = SensorDeviceClass.ENUM
     _attr_options: ClassVar[list[str]] = [STATE_CLOSED, STATE_OPEN, STATE_TILTED]
+    _attr_entity_category = EntityCategory.DIAGNOSTIC
     _attr_should_poll = False
 
     def __init__(
