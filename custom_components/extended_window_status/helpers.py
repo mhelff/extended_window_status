@@ -71,6 +71,11 @@ def compute_wing_state(
             return None
         if not base_on:
             return STATE_CLOSED
+        # Skylight with angle config: always STATE_OPEN when binary sensor is on.
+        # The opening percentage is computed separately via compute_opening_percent().
+        if wing.get("angle_closed") is not None and wing.get("angle_open") is not None:
+            return STATE_OPEN
+        # Legacy / tilt-window rotary: tilted when rotation > 0
         return STATE_TILTED if rotation > 0 else STATE_OPEN
 
     if sensor_type == SENSOR_TYPE_DOUBLE:
@@ -98,6 +103,37 @@ def compute_wing_state(
 
     logger.error("Unknown sensor_type '%s' in %s", sensor_type, caller_id)
     return None
+
+
+def compute_opening_percent(hass: HomeAssistant, wing: dict) -> int | None:
+    """Return opening percentage (0–100) for a rotary wing with angle config.
+
+    Returns None when the rotation state is unavailable or the wing has no
+    angle configuration.
+    """
+    angle_closed = wing.get("angle_closed")
+    angle_open = wing.get("angle_open")
+    if angle_closed is None or angle_open is None:
+        return None
+    secondary = wing.get("secondary_entity")
+    if not secondary:
+        return None
+    sec_state = hass.states.get(secondary)
+    if sec_state is None or sec_state.state in _HA_UNAVAILABLE:
+        return None
+    primary_state = hass.states.get(wing["primary_entity"])
+    if primary_state is None or primary_state.state in _HA_UNAVAILABLE:
+        return None
+    if primary_state.state != "on":
+        return 0  # binary sensor closed → 0%
+    try:
+        rotation = float(sec_state.state)
+    except (ValueError, TypeError):
+        return None
+    if angle_open == angle_closed:
+        return 100
+    pct = (rotation - angle_closed) / (angle_open - angle_closed) * 100
+    return max(0, min(100, round(pct)))
 
 
 def compute_window_state(

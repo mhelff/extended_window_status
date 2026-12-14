@@ -63,7 +63,9 @@
         "description": "Kontaktsensor (offen/geschlossen) und Positionssensor (Rotationswinkel) auswählen.",
         "data": {
           "primary_entity": "Öffnungs-/Schließsensor",
-          "secondary_entity": "Positionssensor"
+          "secondary_entity": "Positionssensor",
+          "angle_closed": "Winkel geschlossen (°)",
+          "angle_open": "Winkel geöffnet (°)"
         }
       },
       "name": {
@@ -171,7 +173,9 @@
         "description": "Kontaktsensor (offen/geschlossen) und Positionssensor (Rotationswinkel) auswählen.",
         "data": {
           "primary_entity": "Öffnungs-/Schließsensor",
-          "secondary_entity": "Positionssensor"
+          "secondary_entity": "Positionssensor",
+          "angle_closed": "Winkel geschlossen (°)",
+          "angle_open": "Winkel geöffnet (°)"
         }
       },
       "name": {

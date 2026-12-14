@@ -13,6 +13,7 @@ from homeassistant.helpers.restore_state import RestoreEntity
 from .const import DOMAIN, STATE_CLOSED, STATE_OPEN, STATE_TILTED, WING_NAMES
 from .helpers import (
     compute_enum_state,
+    compute_opening_percent,
     compute_wing_state,
     enum_icon,
     window_icon,
@@ -187,12 +188,19 @@ class WingStatusSensor(SensorEntity, RestoreEntity):
     ) -> None:
         self._wing = wing
         self._remove_listeners: list = []
+        self._opening_percent: int | None = None
 
         self._attr_unique_id = f"{DOMAIN}_{uid_base}_wing_{wing_name}"
         self._attr_name = wing_name
         self._attr_device_info = device_info
         self._attr_native_value: str | None = None
         self._attr_icon = window_icon(None)
+
+    @property
+    def extra_state_attributes(self) -> dict[str, Any]:
+        if self._opening_percent is not None:
+            return {"opening_percent": self._opening_percent}
+        return {}
 
     async def async_added_to_hass(self) -> None:
         await super().async_added_to_hass()
@@ -229,12 +237,15 @@ class WingStatusSensor(SensorEntity, RestoreEntity):
                 self._attr_available = False
                 self._attr_native_value = None
                 self._attr_icon = enum_icon(None)
+                self._opening_percent = None
             else:
                 self._attr_available = True
                 self._attr_native_value = state
                 self._attr_icon = enum_icon(state)
+                self._opening_percent = compute_opening_percent(self.hass, self._wing)
         except Exception:
             _LOGGER.exception("Unexpected error updating %s", self.entity_id)
             self._attr_available = False
             self._attr_native_value = None
             self._attr_icon = enum_icon(None)
+            self._opening_percent = None

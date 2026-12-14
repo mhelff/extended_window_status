@@ -63,7 +63,9 @@
         "description": "Sélectionnez le capteur de contact (ouvert/fermé) et le capteur de position (angle d'ouverture).",
         "data": {
           "primary_entity": "Capteur ouverture / fermeture",
-          "secondary_entity": "Capteur de position"
+          "secondary_entity": "Capteur de position",
+          "angle_closed": "Angle fermé (°)",
+          "angle_open": "Angle ouvert (°)"
         }
       },
       "name": {
@@ -171,7 +173,9 @@
         "description": "Sélectionnez le capteur de contact (ouvert/fermé) et le capteur de position (angle d'ouverture).",
         "data": {
           "primary_entity": "Capteur ouverture / fermeture",
-          "secondary_entity": "Capteur de position"
+          "secondary_entity": "Capteur de position",
+          "angle_closed": "Angle fermé (°)",
+          "angle_open": "Angle ouvert (°)"
         }
       },
       "name": {

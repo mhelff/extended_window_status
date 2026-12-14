@@ -63,7 +63,9 @@
         "description": "Select the contact sensor (open/closed) and the position sensor (rotation/opening angle).",
         "data": {
           "primary_entity": "Open / close sensor",
-          "secondary_entity": "Position sensor"
+          "secondary_entity": "Position sensor",
+          "angle_closed": "Closed angle (°)",
+          "angle_open": "Open angle (°)"
         }
       },
       "name": {
@@ -171,7 +173,9 @@
         "description": "Select the contact sensor (open/closed) and the position sensor (rotation/opening angle).",
         "data": {
           "primary_entity": "Open / close sensor",
-          "secondary_entity": "Position sensor"
+          "secondary_entity": "Position sensor",
+          "angle_closed": "Closed angle (°)",
+          "angle_open": "Open angle (°)"
         }
       },
       "name": {
