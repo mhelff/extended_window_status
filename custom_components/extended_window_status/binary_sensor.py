@@ -18,13 +18,16 @@ from .const import (
     STATE_CLOSED,
     STATE_OPEN,
     STATE_TILTED,
+    WINDOW_TYPE_SKYLIGHT,
     WINDOW_TYPE_SLIDING,
     WING_NAMES,
 )
 from .helpers import (
     compute_enum_state,
+    compute_opening_percent,
     compute_window_state,
     enum_icon,
+    skylight_icon,
     window_icon,
     wing_entity_ids,
 )
@@ -123,6 +126,9 @@ class ExtendedWindowBinarySensor(BinarySensorEntity, RestoreEntity):
                 self._attr_icon = last_icon
             else:
                 self._attr_icon = window_icon(STATE_OPEN if last.state == "on" else STATE_CLOSED)
+                # For skylights, use the skylight icon family instead of the generic window icon.
+                if self._window_type == WINDOW_TYPE_SKYLIGHT:
+                    self._attr_icon = skylight_icon(None)  # real value arrives on first update
         self._remove_listeners.append(
             async_track_state_change_event(
                 self.hass,
@@ -155,12 +161,20 @@ class ExtendedWindowBinarySensor(BinarySensorEntity, RestoreEntity):
             else:
                 self._attr_available = True
                 self._attr_is_on = status in (STATE_OPEN, STATE_TILTED)
-                # Use the full compound ENUM key for the icon so the binary sensor
-                # shows the same state-specific icon as the extended status sensor.
-                enum_state = compute_enum_state(
-                    self.hass, self._wings, self._wing_names, _LOGGER, caller
-                )
-                self._attr_icon = enum_icon(enum_state, self._window_type)
+                # For skylights with angle config: use opening_percent for the icon
+                # so skylight-half is reachable, mirroring the sensor entity logic.
+                if (
+                    self._window_type == WINDOW_TYPE_SKYLIGHT
+                    and self._wings
+                    and self._wings[0].get("angle_closed") is not None
+                ):
+                    pct = compute_opening_percent(self.hass, self._wings[0])
+                    self._attr_icon = skylight_icon(pct)
+                else:
+                    enum_state = compute_enum_state(
+                        self.hass, self._wings, self._wing_names, _LOGGER, caller
+                    )
+                    self._attr_icon = enum_icon(enum_state, self._window_type)
             _LOGGER.debug(
                 "Updated binary sensor %s: is_on=%s available=%s",
                 self.entity_id, self._attr_is_on, self._attr_available,
