@@ -1,3 +1,4 @@
+import json
 import logging
 from pathlib import Path
 
@@ -25,20 +26,33 @@ PLATFORMS: list[Platform] = [Platform.BINARY_SENSOR, Platform.SENSOR]
 
 CONFIG_SCHEMA = cv.config_entry_only_config_schema(DOMAIN)
 
-_ICONS_URL = f"/{DOMAIN}/icons.js"
+_ICONS_STATIC_PATH = f"/{DOMAIN}/icons.js"
+
+
+def _icons_url() -> str:
+    """Return the icons.js URL with the integration version as cache-buster."""
+    try:
+        manifest = json.loads(
+            (Path(__file__).parent / "manifest.json").read_text()
+        )
+        version = manifest.get("version", "0")
+    except Exception:  # noqa: BLE001
+        version = "0"
+    return f"{_ICONS_STATIC_PATH}?v={version}"
 
 
 async def async_setup(hass: HomeAssistant, config: dict) -> bool:
     """Register the custom extwindow icon set as a frontend resource."""
     await hass.http.async_register_static_paths([
         StaticPathConfig(
-            url_path=_ICONS_URL,
+            url_path=_ICONS_STATIC_PATH,
             path=str(Path(__file__).parent / "icons.js"),
             cache_headers=False,
         )
     ])
-    add_extra_js_url(hass, _ICONS_URL)
-    _LOGGER.debug("Registered extwindow icon set at %s", _ICONS_URL)
+    url = _icons_url()
+    add_extra_js_url(hass, url)
+    _LOGGER.debug("Registered extwindow icon set at %s", url)
     return True
 
 
