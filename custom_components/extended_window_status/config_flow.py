@@ -213,7 +213,8 @@ class ExtendedWindowStatusConfigFlow(ConfigFlow, domain=DOMAIN):
                 self._temp_data["num_wings"] = 1
                 return await self.async_step_skylight()
             return await self.async_step_tilt()
-        return self.async_show_form(step_id="user", data_schema=_type_schema())
+        # last_step=False → the frontend labels the button "Next" instead of "Submit"
+        return self.async_show_form(step_id="user", data_schema=_type_schema(), last_step=False)
 
     async def async_step_skylight(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
         errors: dict[str, str] = {}
@@ -284,23 +285,21 @@ class ExtendedWindowStatusOptionsFlow(OptionsFlow):
         _LOGGER.debug("Initialized options flow for %s", config_entry.entry_id)
 
     async def async_step_init(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
+        """Reconfigure: the window type stays, so go straight to the detail page of the type."""
         current: dict[str, Any] = {**self.config_entry.data, **self.config_entry.options}
-        existing_wings: list[dict] = current.get("wings", [])
-        if user_input is not None:
-            window_type = user_input["window_type"]
-            self._temp_data: dict[str, Any] = _init_temp(window_type, 0, existing_wings)
-            self._temp_data["existing_name"] = current.get(CONF_NAME, "")
-            if window_type == WINDOW_TYPE_SLIDING:
-                self._temp_data["num_wings"] = 2
-                return await self.async_step_sliding()
-            if window_type == WINDOW_TYPE_SKYLIGHT:
-                self._temp_data["num_wings"] = 1
-                return await self.async_step_skylight()
-            return await self.async_step_tilt()
-        # "simple" can no longer be chosen; such entries are edited as tilt windows without tilt detection
         window_type = current.get("window_type", WINDOW_TYPE_TILT)
-        defaults = {"window_type": WINDOW_TYPE_TILT if window_type == WINDOW_TYPE_SIMPLE else window_type}
-        return self.async_show_form(step_id="init", data_schema=_type_schema(defaults))
+        # "simple" can no longer be chosen; such entries are edited as tilt windows without tilt detection
+        if window_type == WINDOW_TYPE_SIMPLE:
+            window_type = WINDOW_TYPE_TILT
+        self._temp_data: dict[str, Any] = _init_temp(window_type, 0, current.get("wings", []))
+        self._temp_data["existing_name"] = current.get(CONF_NAME, "")
+        if window_type == WINDOW_TYPE_SLIDING:
+            self._temp_data["num_wings"] = 2
+            return await self.async_step_sliding()
+        if window_type == WINDOW_TYPE_SKYLIGHT:
+            self._temp_data["num_wings"] = 1
+            return await self.async_step_skylight()
+        return await self.async_step_tilt()
 
     async def async_step_skylight(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
         errors: dict[str, str] = {}

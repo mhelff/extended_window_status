@@ -128,7 +128,7 @@ Everything is on one page (requires Home Assistant 2026.12 or newer):
      sensor field appears (rotation sensor or second contact sensor), nothing for *None*.
 3. Name (pre-filled from the first opening sensor).
 
-When reconfiguring, the existing wings are pre-filled; changing the number of wings keeps the left and right wing.
+Reconfiguring (*Configure* on the entry) opens the detail page of the window type directly; the type itself is fixed — to change it, delete the entry and add it again. The existing wings are pre-filled; changing the number of wings keeps the left and right wing.
 
 ---
 

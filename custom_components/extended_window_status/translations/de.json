@@ -113,13 +113,6 @@
   },
   "options": {
     "step": {
-      "init": {
-        "title": "Erweiterter Fensterstatus",
-        "description": "Typ des Fensters oder der Tür auswählen.",
-        "data": {
-          "window_type": "Typ"
-        }
-      },
       "sliding": {
         "title": "Schiebetür-Paneele",
         "description": "Kontaktsensor für jedes Paneel auswählen.",

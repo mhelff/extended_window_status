@@ -113,13 +113,6 @@
   },
   "options": {
     "step": {
-      "init": {
-        "title": "Extended window status",
-        "description": "Select the type of window or door.",
-        "data": {
-          "window_type": "Type"
-        }
-      },
       "sliding": {
         "title": "Sliding door panels",
         "description": "Select the contact sensor for each panel.",

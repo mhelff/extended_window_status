@@ -113,13 +113,6 @@
   },
   "options": {
     "step": {
-      "init": {
-        "title": "Statut de fenêtre étendu",
-        "description": "Sélectionnez le type de fenêtre ou de porte.",
-        "data": {
-          "window_type": "Type"
-        }
-      },
       "sliding": {
         "title": "Vantaux de la porte coulissante",
         "description": "Sélectionnez le capteur de contact de chaque vantail.",
