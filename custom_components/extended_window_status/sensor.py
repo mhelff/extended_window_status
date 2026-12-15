@@ -61,7 +61,7 @@ async def async_setup_entry(
     skylight_with_angles = (
         window_type == WINDOW_TYPE_SKYLIGHT
         and len(wings) == 1
-        and wings[0].get("angle_closed") is not None
+        and wings[0].get("angle_open") is not None
     )
     enum_options = (
         [STATE_CLOSED, STATE_HALF_OPEN, STATE_OPEN]
@@ -93,7 +93,7 @@ async def async_setup_entry(
     # Skylight opening-percentage sensor (only when angle limits are configured)
     if window_type == WINDOW_TYPE_SKYLIGHT and len(wings) == 1:
         wing = wings[0]
-        if wing.get("angle_closed") is not None and wing.get("angle_open") is not None:
+        if wing.get("angle_open") is not None:
             entities.append(
                 SkylightOpeningPercentSensor(
                     uid_base=uid_base,
@@ -160,7 +160,7 @@ class ExtendedWindowStatus(SensorEntity, RestoreEntity):
             if (
                 self._window_type == WINDOW_TYPE_SKYLIGHT
                 and self._wings
-                and self._wings[0].get("angle_closed") is not None
+                and self._wings[0].get("angle_open") is not None
             ):
                 self._attr_icon = skylight_icon(None)  # real value arrives on first update
             else:
@@ -203,7 +203,7 @@ class ExtendedWindowStatus(SensorEntity, RestoreEntity):
                 if (
                     self._window_type == WINDOW_TYPE_SKYLIGHT
                     and self._wings
-                    and self._wings[0].get("angle_closed") is not None
+                    and self._wings[0].get("angle_open") is not None
                 ):
                     pct = compute_opening_percent(self.hass, self._wings[0])
                     self._attr_icon = skylight_icon(pct)
@@ -300,7 +300,7 @@ class WingStatusSensor(SensorEntity, RestoreEntity):
                 self._opening_percent = compute_opening_percent(self.hass, self._wing)
                 # Use skylight-specific icons when angle config is present,
                 # otherwise fall back to the standard enum icon.
-                if self._opening_percent is not None or self._wing.get("angle_closed") is not None:
+                if self._opening_percent is not None or self._wing.get("angle_open") is not None:
                     self._attr_icon = skylight_icon(self._opening_percent)
                 else:
                     self._attr_icon = enum_icon(state)
@@ -320,8 +320,8 @@ class WingStatusSensor(SensorEntity, RestoreEntity):
 class SkylightOpeningPercentSensor(SensorEntity, RestoreEntity):
     """Numeric sensor (0–100 %) showing how far a skylight is open.
 
-    Only created for skylight config entries that have angle_closed and
-    angle_open configured.  The value is derived from the rotation sensor
+    Only created for skylight config entries that have angle_open configured
+    (the closed position is always 0°).  The value is derived from the rotation sensor
     interpolated between the two configured angle limits.
     """
 

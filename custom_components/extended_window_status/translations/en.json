@@ -34,11 +34,10 @@
       },
       "skylight": {
         "title": "Skylight sensors",
-        "description": "Select the contact sensor (open/closed) and the position sensor (rotation/opening angle).",
+        "description": "Select the contact sensor (open/closed) and the position sensor. The closed position is always 0°; enter the angle the position sensor reports when the window is fully open.",
         "data": {
           "primary_entity": "Open / close sensor",
           "secondary_entity": "Position sensor",
-          "angle_closed": "Closed angle (°)",
           "angle_open": "Open angle (°)"
         }
       },
@@ -105,7 +104,8 @@
     },
     "error": {
       "name_empty": "Name must not be empty.",
-      "unknown": "Unexpected error. Please check the logs."
+      "unknown": "Unexpected error. Please check the logs.",
+      "angle_open_zero": "The open angle must not be 0° (0° is the closed position)."
     },
     "abort": {
       "already_configured": "This window is already configured."
@@ -123,11 +123,10 @@
       },
       "skylight": {
         "title": "Skylight sensors",
-        "description": "Select the contact sensor (open/closed) and the position sensor (rotation/opening angle).",
+        "description": "Select the contact sensor (open/closed) and the position sensor. The closed position is always 0°; enter the angle the position sensor reports when the window is fully open.",
         "data": {
           "primary_entity": "Open / close sensor",
           "secondary_entity": "Position sensor",
-          "angle_closed": "Closed angle (°)",
           "angle_open": "Open angle (°)"
         }
       },
@@ -194,7 +193,8 @@
     },
     "error": {
       "name_empty": "Name must not be empty.",
-      "unknown": "Unexpected error. Please check the logs."
+      "unknown": "Unexpected error. Please check the logs.",
+      "angle_open_zero": "The open angle must not be 0° (0° is the closed position)."
     }
   },
   "entity": {

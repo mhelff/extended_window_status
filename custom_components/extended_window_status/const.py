@@ -46,6 +46,9 @@ STATE_OPEN = "open"
 STATE_TILTED = "tilted"
 STATE_HALF_OPEN = "half-open"
 
+# Rotary tilt detection: |rotation| must reach this angle (degrees) before a wing counts as tilted
+TILT_MIN_ANGLE = 1.0
+
 # Legacy constants — kept for migration only
 MODE_ROTARY_TILT = "rotary_tilt"
 MODE_BINARY_TILT = "binary_tilt"

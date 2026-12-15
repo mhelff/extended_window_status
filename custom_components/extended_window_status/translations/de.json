@@ -34,11 +34,10 @@
       },
       "skylight": {
         "title": "Dachfenster-Sensoren",
-        "description": "Kontaktsensor (offen/geschlossen) und Positionssensor (Rotationswinkel) auswählen.",
+        "description": "Kontaktsensor (offen/geschlossen) und Positionssensor auswählen. Geschlossen ist immer 0°; als Öffnungswinkel den Wert eintragen, den der Positionssensor bei ganz geöffnetem Fenster meldet.",
         "data": {
           "primary_entity": "Öffnungs-/Schließsensor",
           "secondary_entity": "Positionssensor",
-          "angle_closed": "Winkel geschlossen (°)",
           "angle_open": "Winkel geöffnet (°)"
         }
       },
@@ -105,7 +104,8 @@
     },
     "error": {
       "name_empty": "Name darf nicht leer sein.",
-      "unknown": "Unerwarteter Fehler. Bitte die Logs prüfen."
+      "unknown": "Unerwarteter Fehler. Bitte die Logs prüfen.",
+      "angle_open_zero": "Der Öffnungswinkel darf nicht 0° sein (0° ist geschlossen)."
     },
     "abort": {
       "already_configured": "Dieses Fenster ist bereits konfiguriert."
@@ -123,11 +123,10 @@
       },
       "skylight": {
         "title": "Dachfenster-Sensoren",
-        "description": "Kontaktsensor (offen/geschlossen) und Positionssensor (Rotationswinkel) auswählen.",
+        "description": "Kontaktsensor (offen/geschlossen) und Positionssensor auswählen. Geschlossen ist immer 0°; als Öffnungswinkel den Wert eintragen, den der Positionssensor bei ganz geöffnetem Fenster meldet.",
         "data": {
           "primary_entity": "Öffnungs-/Schließsensor",
           "secondary_entity": "Positionssensor",
-          "angle_closed": "Winkel geschlossen (°)",
           "angle_open": "Winkel geöffnet (°)"
         }
       },
@@ -194,7 +193,8 @@
     },
     "error": {
       "name_empty": "Name darf nicht leer sein.",
-      "unknown": "Unerwarteter Fehler. Bitte die Logs prüfen."
+      "unknown": "Unerwarteter Fehler. Bitte die Logs prüfen.",
+      "angle_open_zero": "Der Öffnungswinkel darf nicht 0° sein (0° ist geschlossen)."
     }
   },
   "entity": {

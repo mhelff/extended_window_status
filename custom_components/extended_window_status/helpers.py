@@ -15,6 +15,7 @@ from .const import (
     STATE_HALF_OPEN,
     STATE_OPEN,
     STATE_TILTED,
+    TILT_MIN_ANGLE,
     WINDOW_TYPE_SKYLIGHT,
     WINDOW_TYPE_SLIDING,
 )
@@ -75,15 +76,15 @@ def compute_wing_state(
             return STATE_CLOSED
         # Skylight with angle config: derive state from opening percentage.
         # Returns half-open (1–50 %) or open (>50 %) instead of STATE_OPEN/TILTED.
-        if wing.get("angle_closed") is not None and wing.get("angle_open") is not None:
+        if wing.get("angle_open") is not None:
             pct = compute_opening_percent(hass, wing)
             if pct is None:
                 return None  # rotation sensor unavailable
             if pct <= 50:
                 return STATE_HALF_OPEN
             return STATE_OPEN
-        # Legacy / tilt-window rotary: tilted when rotation > 0
-        return STATE_TILTED if rotation > 0 else STATE_OPEN
+        # Tilt-window rotary: tilted once the angle reaches ±TILT_MIN_ANGLE, otherwise open
+        return STATE_TILTED if abs(rotation) >= TILT_MIN_ANGLE else STATE_OPEN
 
     if sensor_type == SENSOR_TYPE_DOUBLE:
         if not secondary:
@@ -115,12 +116,12 @@ def compute_wing_state(
 def compute_opening_percent(hass: HomeAssistant, wing: dict) -> int | None:
     """Return opening percentage (0–100) for a rotary wing with angle config.
 
+    The closed position is always 0° (a stored legacy ``angle_closed`` is ignored).
     Returns None when the rotation state is unavailable or the wing has no
-    angle configuration.
+    opening angle configured.
     """
-    angle_closed = wing.get("angle_closed")
     angle_open = wing.get("angle_open")
-    if angle_closed is None or angle_open is None:
+    if not angle_open:
         return None
     secondary = wing.get("secondary_entity")
     if not secondary:
@@ -137,9 +138,7 @@ def compute_opening_percent(hass: HomeAssistant, wing: dict) -> int | None:
         rotation = float(sec_state.state)
     except (ValueError, TypeError):
         return None
-    if angle_open == angle_closed:
-        return 100
-    pct = (rotation - angle_closed) / (angle_open - angle_closed) * 100
+    pct = rotation / angle_open * 100
     return max(0, min(100, round(pct)))
 
 

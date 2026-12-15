@@ -64,9 +64,6 @@ def _skylight_schema(defaults: dict | None = None) -> vol.Schema:
             {"entity": {"domain": ["binary_sensor", "input_boolean"]}}
         ),
         vol.Required("secondary_entity", default=d.get("secondary_entity")): selector({"entity": {}}),
-        vol.Required("angle_closed", default=d.get("angle_closed", 0)): selector({
-            "number": {"min": -360, "max": 360, "step": 1, "mode": "box", "unit_of_measurement": "°"}
-        }),
         vol.Required("angle_open", default=d.get("angle_open", 200)): selector({
             "number": {"min": -360, "max": 360, "step": 1, "mode": "box", "unit_of_measurement": "°"}
         }),
@@ -218,12 +215,13 @@ class ExtendedWindowStatusConfigFlow(ConfigFlow, domain=DOMAIN):
 
     async def async_step_skylight(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
         errors: dict[str, str] = {}
-        if user_input is not None:
+        if user_input is not None and not int(user_input["angle_open"]):
+            errors["angle_open"] = "angle_open_zero"
+        elif user_input is not None:
             self._temp_data["wings"] = [{
                 "sensor_type": SENSOR_TYPE_ROTARY,
                 "primary_entity": user_input["primary_entity"],
                 "secondary_entity": user_input["secondary_entity"],
-                "angle_closed": int(user_input["angle_closed"]),
                 "angle_open": int(user_input["angle_open"]),
             }]
             return await self.async_step_name()
@@ -304,12 +302,13 @@ class ExtendedWindowStatusOptionsFlow(OptionsFlow):
     async def async_step_skylight(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
         errors: dict[str, str] = {}
         existing = self._temp_data.get("existing_wings", [])
-        if user_input is not None:
+        if user_input is not None and not int(user_input["angle_open"]):
+            errors["angle_open"] = "angle_open_zero"
+        elif user_input is not None:
             self._temp_data["wings"] = [{
                 "sensor_type": SENSOR_TYPE_ROTARY,
                 "primary_entity": user_input["primary_entity"],
                 "secondary_entity": user_input["secondary_entity"],
-                "angle_closed": int(user_input["angle_closed"]),
                 "angle_open": int(user_input["angle_open"]),
             }]
             return await self.async_step_name()
@@ -317,7 +316,6 @@ class ExtendedWindowStatusOptionsFlow(OptionsFlow):
         if existing:
             defaults["primary_entity"]   = existing[0].get("primary_entity")
             defaults["secondary_entity"] = existing[0].get("secondary_entity")
-            defaults["angle_closed"]     = existing[0].get("angle_closed", 0)
             defaults["angle_open"]       = existing[0].get("angle_open", 200)
         return self.async_show_form(step_id="skylight", data_schema=_skylight_schema(defaults), errors=errors)
 

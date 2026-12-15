@@ -34,11 +34,10 @@
       },
       "skylight": {
         "title": "Capteurs de fenêtre de toit",
-        "description": "Sélectionnez le capteur de contact (ouvert/fermé) et le capteur de position (angle d'ouverture).",
+        "description": "Sélectionnez le capteur de contact (ouvert/fermé) et le capteur de position. La position fermée est toujours 0° ; indiquez l'angle que le capteur de position signale lorsque la fenêtre est entièrement ouverte.",
         "data": {
           "primary_entity": "Capteur ouverture / fermeture",
           "secondary_entity": "Capteur de position",
-          "angle_closed": "Angle fermé (°)",
           "angle_open": "Angle ouvert (°)"
         }
       },
@@ -105,7 +104,8 @@
     },
     "error": {
       "name_empty": "Le nom ne peut pas être vide.",
-      "unknown": "Erreur inattendue. Veuillez vérifier les journaux."
+      "unknown": "Erreur inattendue. Veuillez vérifier les journaux.",
+      "angle_open_zero": "L'angle d'ouverture ne doit pas être 0° (0° correspond à la position fermée)."
     },
     "abort": {
       "already_configured": "Cette fenêtre est déjà configurée."
@@ -123,11 +123,10 @@
       },
       "skylight": {
         "title": "Capteurs de fenêtre de toit",
-        "description": "Sélectionnez le capteur de contact (ouvert/fermé) et le capteur de position (angle d'ouverture).",
+        "description": "Sélectionnez le capteur de contact (ouvert/fermé) et le capteur de position. La position fermée est toujours 0° ; indiquez l'angle que le capteur de position signale lorsque la fenêtre est entièrement ouverte.",
         "data": {
           "primary_entity": "Capteur ouverture / fermeture",
           "secondary_entity": "Capteur de position",
-          "angle_closed": "Angle fermé (°)",
           "angle_open": "Angle ouvert (°)"
         }
       },
@@ -194,7 +193,8 @@
     },
     "error": {
       "name_empty": "Le nom ne peut pas être vide.",
-      "unknown": "Erreur inattendue. Veuillez vérifier les journaux."
+      "unknown": "Erreur inattendue. Veuillez vérifier les journaux.",
+      "angle_open_zero": "L'angle d'ouverture ne doit pas être 0° (0° correspond à la position fermée)."
     }
   },
   "entity": {
