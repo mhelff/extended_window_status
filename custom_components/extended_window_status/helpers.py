@@ -6,8 +6,11 @@ from itertools import product as _product
 from typing import TYPE_CHECKING
 
 from homeassistant.const import STATE_UNAVAILABLE, STATE_UNKNOWN
+from homeassistant.helpers.device_registry import DeviceInfo
+from homeassistant.helpers.translation import async_get_translations
 
 from .const import (
+    DOMAIN,
     SENSOR_TYPE_DOUBLE,
     SENSOR_TYPE_ROTARY,
     SENSOR_TYPE_SIMPLE,
@@ -16,8 +19,10 @@ from .const import (
     STATE_OPEN,
     STATE_TILTED,
     TILT_MIN_ANGLE,
+    WINDOW_TYPE_SIMPLE,
     WINDOW_TYPE_SKYLIGHT,
     WINDOW_TYPE_SLIDING,
+    WINDOW_TYPE_TILT,
 )
 
 if TYPE_CHECKING:
@@ -255,3 +260,27 @@ def enum_icon(enum_key: str | None, window_type: str | None = None) -> str:
     if not enum_key:
         return "extwindow:closed"
     return f"extwindow:{enum_key}"
+
+
+async def async_device_info(
+    hass: HomeAssistant, uid_base: str, name: str, window_type: str
+) -> DeviceInfo:
+    """Device info whose model is the window type label in the HA language.
+
+    The device model is not translatable in HA, so the label of the type selector
+    (``selector.window_type.options``) is resolved once at setup. Entries of the former
+    type "simple" are shown as tilt / multi-wing windows.
+    """
+    key = WINDOW_TYPE_TILT if window_type == WINDOW_TYPE_SIMPLE else window_type
+    translations = await async_get_translations(
+        hass, hass.config.language, "selector", [DOMAIN]
+    )
+    model = translations.get(
+        f"component.{DOMAIN}.selector.window_type.options.{key}", key
+    )
+    return DeviceInfo(
+        identifiers={(DOMAIN, uid_base)},
+        name=name,
+        manufacturer="Extended window status",
+        model=model,
+    )

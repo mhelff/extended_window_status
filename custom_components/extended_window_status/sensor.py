@@ -24,6 +24,7 @@ from .const import (
     WING_NAMES,
 )
 from .helpers import (
+    async_device_info,
     compute_enum_state,
     compute_opening_percent,
     compute_wing_state,
@@ -50,12 +51,7 @@ async def async_setup_entry(
 
     num_wings = len(wings)
     wing_names = WING_NAMES.get(num_wings, [str(i + 1) for i in range(num_wings)])
-    device_info = DeviceInfo(
-        identifiers={(DOMAIN, uid_base)},
-        name=name,
-        manufacturer="Extended window status",
-        model="Virtual window sensor",
-    )
+    device_info = await async_device_info(hass, uid_base, name, window_type)
 
     # For skylights with angle config the state is closed/half-open/open (no tilted).
     skylight_with_angles = (

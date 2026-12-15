@@ -23,6 +23,7 @@ from .const import (
     WING_NAMES,
 )
 from .helpers import (
+    async_device_info,
     compute_enum_state,
     compute_window_state,
     enum_icon,
@@ -57,6 +58,7 @@ async def async_setup_entry(
                 wings=wings,
                 wing_names=wing_names,
                 window_type=window_type,
+                device_info=await async_device_info(hass, uid_base, name, window_type),
             )
         ]
     )
@@ -82,6 +84,7 @@ class ExtendedWindowBinarySensor(BinarySensorEntity, RestoreEntity):
         wings: list[dict],
         wing_names: list[str],
         window_type: str,
+        device_info: DeviceInfo,
     ) -> None:
         self._wings = wings
         self._wing_names = wing_names
@@ -95,12 +98,7 @@ class ExtendedWindowBinarySensor(BinarySensorEntity, RestoreEntity):
         )
 
         self._attr_unique_id = f"{DOMAIN}_{uid_base}_binary"
-        self._attr_device_info = DeviceInfo(
-            identifiers={(DOMAIN, uid_base)},
-            name=name,
-            manufacturer="Extended window status",
-            model="Virtual window sensor",
-        )
+        self._attr_device_info = device_info
         self._attr_is_on: bool | None = None
         self._attr_icon = window_icon(None)
 
