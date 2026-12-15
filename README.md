@@ -113,24 +113,37 @@ Wing abbreviations by count:
 | **Binary sensor + rotation value** | 1 binary sensor + 1 number/sensor | `off` → closed; `on` + rotation = 0 → open; `on` + rotation > 0 → tilted. |
 | **Two binary sensors (upper + lower)** | 2 binary sensors | Both `off` → closed; both `on` → open; upper `off`, lower `on` → tilted. |
 
-> *Tilt windows* offer **Two binary sensors** or **Binary sensor + rotation** as options.  
-> *Simple windows and skylights* offer **Simple binary sensor** or **Binary sensor + rotation**.  
-> *Sliding doors* always use **Simple binary sensor** — one per panel.
+> *Tilt windows*: per wing choose the tilt detection — **Rotation sensor**, **Second opening sensor** or **No tilt detection**.  
+> *Skylights* use **Binary sensor + rotation** with opening angles.  
+> *Sliding doors* and *simple windows* use **Simple binary sensor** — one per panel.
+
+### Setting up a tilt window
+
+Everything is on one page (requires Home Assistant 2026.12 or newer):
+
+1. **Number of wings** (1, 2 or 3) — the wing sections below change immediately with the choice.
+2. One section per wing, headed with the wing name (*Wing*, or *Left / Center / Right wing*):
+   - **Opening sensor** — the contact sensor of the wing.
+   - **Tilt detection** — *Rotation sensor*, *Second opening sensor* or *No tilt detection*.
+   - Depending on the choice, the **Rotation sensor** or the **Second opening sensor** field appears.
+3. Name (pre-filled from the first opening sensor).
+
+When reconfiguring, the existing wings are pre-filled; changing the number of wings keeps the left and right wing.
 
 ---
 
 ## Use with Shelly BLU Door/Window
 
 The Shelly BLU Door/Window sensor provides a binary open/close entity and a
-rotation sensor. Select **Binary sensor + rotation value** as the sensor type,
-the binary sensor as the primary entity and the rotation sensor as the secondary entity.
+rotation sensor. Select the binary sensor as **Opening sensor**, choose tilt detection
+**Rotation sensor** and select the rotation entity.
 
 ## Use with two window sensors on one window
 
-Place one sensor on the upper frame, another on the lower frame. The lower sensor
-only opens when the window is fully open; the upper also opens when tilted.
-Select **Two binary sensors** as the sensor type, the upper sensor as primary and
-the lower sensor as secondary.
+Use two contact sensors: one that also opens when the wing is tilted (typically at the
+top of the sash) and one that only opens when the wing is fully opened. Select the latter
+as **Opening sensor**, choose tilt detection **Second opening sensor** and select the
+sensor that also opens when tilted.
 
 ## Use with a sliding door
 

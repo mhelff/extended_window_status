@@ -1,7 +1,9 @@
 import logging
 from typing import Any
 
+import probatio
 import voluptuous as vol
+from homeassistant import data_entry_flow
 from homeassistant.config_entries import (
     ConfigEntry,
     ConfigFlow,
@@ -10,6 +12,7 @@ from homeassistant.config_entries import (
 )
 from homeassistant.const import CONF_NAME
 from homeassistant.core import callback
+from homeassistant.data_entry_flow import section
 from homeassistant.helpers.selector import selector
 
 from .const import (
@@ -17,7 +20,6 @@ from .const import (
     SENSOR_TYPE_DOUBLE,
     SENSOR_TYPE_ROTARY,
     SENSOR_TYPE_SIMPLE,
-    SENSOR_TYPES_FOR,
     WINDOW_TYPE_SIMPLE,
     WINDOW_TYPE_SKYLIGHT,
     WINDOW_TYPE_SLIDING,
@@ -29,7 +31,6 @@ from .const import (
 
 _LOGGER = logging.getLogger(__name__)
 
-_NEEDS_SECONDARY = {SENSOR_TYPE_ROTARY, SENSOR_TYPE_DOUBLE}
 
 _WING_LABELS: dict[str, dict[str, str]] = {
     "left":   {"de": "links",   "fr": "gauche", "en": "left"},
@@ -127,49 +128,95 @@ def _simple_wings_schema(num_wings: int, defaults: dict | None = None) -> vol.Sc
     })
 
 
-def _tilt_wing_schema(window_type: str, defaults: dict | None = None) -> vol.Schema:
-    """Single-wing tilt: sensor type + entities, no wing label."""
-    d = defaults or {}
-    default_type = SENSOR_TYPES_FOR[window_type][0]
-    schema = vol.Schema({
-        vol.Required("sensor_type", default=d.get("sensor_type", default_type)): selector({
-            "select": {
-                "options": [{"label": st, "value": st} for st in SENSOR_TYPES_FOR[window_type]],
-                "translation_key": "sensor_type",
-            }
+# Tilt window: one page with the number of wings and one section per wing. Sections and
+# the tilt-detection sensor are shown/hidden live via `visible` conditions (HA 2026.12+).
+TILT_DETECTION_ROTARY = SENSOR_TYPE_ROTARY
+TILT_DETECTION_SECOND_CONTACT = SENSOR_TYPE_DOUBLE
+TILT_DETECTION_NONE = "none"
+TILT_DETECTIONS = [TILT_DETECTION_ROTARY, TILT_DETECTION_SECOND_CONTACT, TILT_DETECTION_NONE]
+
+# Section key → wing counts in which the section is shown (left/right are shared by 2 and 3)
+_TILT_SECTIONS: dict[str, list[str]] = {
+    "w1": ["1"],
+    "left": ["2", "3"],
+    "center": ["3"],
+    "right": ["2", "3"],
+}
+
+
+def _tilt_wing_section(defaults: dict) -> section:
+    """Per-wing section: contact sensor, kind of tilt detection, matching tilt sensor."""
+    contact = {"entity": {"domain": ["binary_sensor", "input_boolean"]}}
+    return section(probatio.Schema({
+        probatio.Required(
+            "primary_entity", description={"suggested_value": defaults.get("primary_entity")}
+        ): selector(contact),
+        probatio.Required(
+            "tilt_detection", default=defaults.get("tilt_detection", TILT_DETECTION_ROTARY)
+        ): selector({
+            "select": {"options": TILT_DETECTIONS, "mode": "list", "translation_key": "tilt_detection"}
         }),
-        vol.Required("primary_entity", default=d.get("primary_entity")): selector(
-            {"entity": {"domain": ["binary_sensor", "input_boolean"]}}
-        ),
-    })
-    if any(st in _NEEDS_SECONDARY for st in SENSOR_TYPES_FOR[window_type]):
-        schema = schema.extend({
-            vol.Optional("secondary_entity", default=d.get("secondary_entity")): selector({"entity": {}}),
-        })
-    return schema
+        data_entry_flow.Required(
+            "rotation_entity",
+            description={"suggested_value": defaults.get("rotation_entity")},
+            visible={"field": "tilt_detection", "value": TILT_DETECTION_ROTARY},
+        ): selector({"entity": {}}),
+        data_entry_flow.Required(
+            "tilt_entity",
+            description={"suggested_value": defaults.get("tilt_entity")},
+            visible={"field": "tilt_detection", "value": TILT_DETECTION_SECOND_CONTACT},
+        ): selector(contact),
+    }), {"collapsed": False})
 
 
-def _tilt_wings_schema(window_type: str, num_wings: int, defaults: dict | None = None) -> vol.Schema:
-    """Multi-wing tilt: sensor type + entities per wing, all on one page."""
-    d = defaults or {}
-    default_type = SENSOR_TYPES_FOR[window_type][0]
-    needs_secondary = any(st in _NEEDS_SECONDARY for st in SENSOR_TYPES_FOR[window_type])
-    fields: dict = {}
-    for name in WING_NAMES.get(num_wings, []):
-        fields[vol.Required(f"{name}_sensor_type", default=d.get(f"{name}_sensor_type", default_type))] = selector({
-            "select": {
-                "options": [{"label": st, "value": st} for st in SENSOR_TYPES_FOR[window_type]],
-                "translation_key": "sensor_type",
-            }
-        })
-        fields[vol.Required(f"{name}_primary", default=d.get(f"{name}_primary"))] = selector(
-            {"entity": {"domain": ["binary_sensor", "input_boolean"]}}
-        )
-        if needs_secondary:
-            fields[vol.Optional(f"{name}_secondary", default=d.get(f"{name}_secondary"))] = selector(
-                {"entity": {}}
-            )
-    return vol.Schema(fields)
+def _tilt_schema(num_wings: int, existing_wings: list | None = None) -> probatio.Schema:
+    """Number of wings + one section per wing; only the sections for the chosen count are shown."""
+    fields: dict = {
+        probatio.Required("num_wings", default=str(num_wings)): selector({
+            "select": {"options": ["1", "2", "3"], "mode": "list"}
+        }),
+    }
+    for key, counts in _TILT_SECTIONS.items():
+        fields[data_entry_flow.Optional(
+            key, visible={"field": "num_wings", "operator": "in", "value": counts}
+        )] = _tilt_wing_section(_tilt_section_defaults(key, existing_wings or []))
+    return probatio.Schema(fields)
+
+
+def _tilt_section_defaults(key: str, existing_wings: list) -> dict:
+    """Pre-fill a section from the stored wings: w1/left = wing 1, center = 2 of 3, right = last."""
+    n = len(existing_wings)
+    index = {"w1": 0, "left": 0, "center": 1 if n == 3 else None, "right": n - 1 if n >= 2 else None}[key]
+    if index is None or index >= n:
+        return {}
+    w = existing_wings[index]
+    st = w.get("sensor_type")
+    detection = st if st in (SENSOR_TYPE_ROTARY, SENSOR_TYPE_DOUBLE) else TILT_DETECTION_NONE
+    return {
+        "primary_entity": w.get("primary_entity"),
+        "tilt_detection": detection,
+        "rotation_entity": w.get("secondary_entity") if detection == TILT_DETECTION_ROTARY else None,
+        "tilt_entity": w.get("secondary_entity") if detection == TILT_DETECTION_SECOND_CONTACT else None,
+    }
+
+
+def _tilt_wings_from_input(user_input: dict) -> list[dict]:
+    """Convert the visible wing sections into the stored wing list (order: left, center, right)."""
+    num_wings = int(user_input["num_wings"])
+    wings = []
+    for key in WING_NAMES[num_wings]:
+        sec = user_input[key]
+        detection = sec["tilt_detection"]
+        if detection == TILT_DETECTION_ROTARY:
+            wings.append({"sensor_type": SENSOR_TYPE_ROTARY, "primary_entity": sec["primary_entity"],
+                          "secondary_entity": sec["rotation_entity"]})
+        elif detection == TILT_DETECTION_SECOND_CONTACT:
+            wings.append({"sensor_type": SENSOR_TYPE_DOUBLE, "primary_entity": sec["primary_entity"],
+                          "secondary_entity": sec["tilt_entity"]})
+        else:
+            wings.append({"sensor_type": SENSOR_TYPE_SIMPLE, "primary_entity": sec["primary_entity"],
+                          "secondary_entity": None})
+    return wings
 
 
 def _init_temp(window_type: str, num_wings: int, existing_wings: list | None = None) -> dict[str, Any]:
@@ -198,18 +245,6 @@ def _existing_simple_wings_defaults(existing_wings: list, num_wings: int) -> dic
     return defaults
 
 
-def _existing_tilt_wings_defaults(existing_wings: list, num_wings: int, window_type: str) -> dict:
-    defaults: dict = {}
-    default_type = SENSOR_TYPES_FOR[window_type][0]
-    for i, name in enumerate(WING_NAMES.get(num_wings, [])):
-        if i < len(existing_wings):
-            w = existing_wings[i]
-            defaults[f"{name}_sensor_type"] = w.get("sensor_type", default_type)
-            defaults[f"{name}_primary"] = w.get("primary_entity")
-            defaults[f"{name}_secondary"] = w.get("secondary_entity")
-    return defaults
-
-
 # ---------------------------------------------------------------------------
 # Config Flow
 # ---------------------------------------------------------------------------
@@ -229,6 +264,8 @@ class ExtendedWindowStatusConfigFlow(ConfigFlow, domain=DOMAIN):
             if window_type == WINDOW_TYPE_SKYLIGHT:
                 self._temp_data["num_wings"] = 1
                 return await self.async_step_skylight()
+            if window_type == WINDOW_TYPE_TILT:
+                return await self.async_step_tilt()
             return await self.async_step_num_wings()
         return self.async_show_form(step_id="user", data_schema=_type_schema())
 
@@ -268,9 +305,7 @@ class ExtendedWindowStatusConfigFlow(ConfigFlow, domain=DOMAIN):
                 errors["num_wings"] = "wings_out_of_range"
             else:
                 self._temp_data["num_wings"] = num_wings
-                if window_type == WINDOW_TYPE_SIMPLE:
-                    return await (self.async_step_simple_wing() if num_wings == 1 else self.async_step_simple_wings())
-                return await (self.async_step_tilt_wing() if num_wings == 1 else self.async_step_tilt_wings())
+                return await (self.async_step_simple_wing() if num_wings == 1 else self.async_step_simple_wings())
         return self.async_show_form(
             step_id="num_wings",
             data_schema=_num_wings_schema(window_type),
@@ -302,43 +337,13 @@ class ExtendedWindowStatusConfigFlow(ConfigFlow, domain=DOMAIN):
             return await self.async_step_name()
         return self.async_show_form(step_id="simple_wings", data_schema=_simple_wings_schema(num_wings), errors=errors)
 
-    async def async_step_tilt_wing(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
-        """Single-wing tilt window."""
-        errors: dict[str, str] = {}
-        window_type: str = self._temp_data["window_type"]
+    async def async_step_tilt(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
+        """Tilt window: number of wings and the sensors of every wing on one page."""
         if user_input is not None:
-            st = user_input["sensor_type"]
-            secondary = user_input.get("secondary_entity") or None
-            if st in _NEEDS_SECONDARY and not secondary:
-                errors["secondary_entity"] = "secondary_required"
-            else:
-                self._temp_data["wings"] = [{
-                    "sensor_type": st,
-                    "primary_entity": user_input["primary_entity"],
-                    "secondary_entity": secondary,
-                }]
-                return await self.async_step_name()
-        return self.async_show_form(step_id="tilt_wing", data_schema=_tilt_wing_schema(window_type), errors=errors)
-
-    async def async_step_tilt_wings(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
-        """Multi-wing tilt window: all wings on one page."""
-        errors: dict[str, str] = {}
-        num_wings: int = self._temp_data["num_wings"]
-        window_type: str = self._temp_data["window_type"]
-        if user_input is not None:
-            wings = []
-            for name in WING_NAMES.get(num_wings, []):
-                st = user_input[f"{name}_sensor_type"]
-                secondary = user_input.get(f"{name}_secondary") or None
-                if st in _NEEDS_SECONDARY and not secondary:
-                    errors[f"{name}_secondary"] = "secondary_required"
-                else:
-                    wings.append({"sensor_type": st, "primary_entity": user_input[f"{name}_primary"], "secondary_entity": secondary})
-            if not errors:
-                self._temp_data["wings"] = wings
-                return await self.async_step_name()
-            return self.async_show_form(step_id="tilt_wings", data_schema=_tilt_wings_schema(window_type, num_wings, user_input), errors=errors)
-        return self.async_show_form(step_id="tilt_wings", data_schema=_tilt_wings_schema(window_type, num_wings), errors=errors)
+            self._temp_data["wings"] = _tilt_wings_from_input(user_input)
+            self._temp_data["num_wings"] = len(self._temp_data["wings"])
+            return await self.async_step_name()
+        return self.async_show_form(step_id="tilt", data_schema=_tilt_schema(1))
 
     async def async_step_name(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
         errors: dict[str, str] = {}
@@ -389,6 +394,8 @@ class ExtendedWindowStatusOptionsFlow(OptionsFlow):
             if window_type == WINDOW_TYPE_SKYLIGHT:
                 self._temp_data["num_wings"] = 1
                 return await self.async_step_skylight()
+            if window_type == WINDOW_TYPE_TILT:
+                return await self.async_step_tilt()
             return await self.async_step_num_wings()
         defaults = {"window_type": current.get("window_type", WINDOW_TYPE_TILT)}
         return self.async_show_form(step_id="init", data_schema=_type_schema(defaults))
@@ -442,9 +449,7 @@ class ExtendedWindowStatusOptionsFlow(OptionsFlow):
                 errors["num_wings"] = "wings_out_of_range"
             else:
                 self._temp_data["num_wings"] = num_wings
-                if window_type == WINDOW_TYPE_SIMPLE:
-                    return await (self.async_step_simple_wing() if num_wings == 1 else self.async_step_simple_wings())
-                return await (self.async_step_tilt_wing() if num_wings == 1 else self.async_step_tilt_wings())
+                return await (self.async_step_simple_wing() if num_wings == 1 else self.async_step_simple_wings())
         defaults = {"num_wings": str(len(existing_wings) or WINGS_MIN[window_type])}
         return self.async_show_form(
             step_id="num_wings",
@@ -479,45 +484,15 @@ class ExtendedWindowStatusOptionsFlow(OptionsFlow):
         defaults = _existing_simple_wings_defaults(existing, num_wings)
         return self.async_show_form(step_id="simple_wings", data_schema=_simple_wings_schema(num_wings, defaults), errors=errors)
 
-    async def async_step_tilt_wing(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
-        errors: dict[str, str] = {}
-        window_type: str = self._temp_data["window_type"]
+    async def async_step_tilt(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
+        """Tilt window: number of wings and the sensors of every wing on one page."""
         existing = self._temp_data.get("existing_wings", [])
         if user_input is not None:
-            st = user_input["sensor_type"]
-            secondary = user_input.get("secondary_entity") or None
-            if st in _NEEDS_SECONDARY and not secondary:
-                errors["secondary_entity"] = "secondary_required"
-            else:
-                self._temp_data["wings"] = [{
-                    "sensor_type": st,
-                    "primary_entity": user_input["primary_entity"],
-                    "secondary_entity": secondary,
-                }]
-                return await self.async_step_name()
-        defaults = existing[0] if existing else {}
-        return self.async_show_form(step_id="tilt_wing", data_schema=_tilt_wing_schema(window_type, defaults), errors=errors)
-
-    async def async_step_tilt_wings(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
-        errors: dict[str, str] = {}
-        num_wings: int = self._temp_data["num_wings"]
-        window_type: str = self._temp_data["window_type"]
-        existing = self._temp_data.get("existing_wings", [])
-        if user_input is not None:
-            wings = []
-            for name in WING_NAMES.get(num_wings, []):
-                st = user_input[f"{name}_sensor_type"]
-                secondary = user_input.get(f"{name}_secondary") or None
-                if st in _NEEDS_SECONDARY and not secondary:
-                    errors[f"{name}_secondary"] = "secondary_required"
-                else:
-                    wings.append({"sensor_type": st, "primary_entity": user_input[f"{name}_primary"], "secondary_entity": secondary})
-            if not errors:
-                self._temp_data["wings"] = wings
-                return await self.async_step_name()
-            return self.async_show_form(step_id="tilt_wings", data_schema=_tilt_wings_schema(window_type, num_wings, user_input), errors=errors)
-        defaults = _existing_tilt_wings_defaults(existing, num_wings, window_type)
-        return self.async_show_form(step_id="tilt_wings", data_schema=_tilt_wings_schema(window_type, num_wings, defaults), errors=errors)
+            self._temp_data["wings"] = _tilt_wings_from_input(user_input)
+            self._temp_data["num_wings"] = len(self._temp_data["wings"])
+            return await self.async_step_name()
+        num_wings = len(existing) if 1 <= len(existing) <= 3 else 1
+        return self.async_show_form(step_id="tilt", data_schema=_tilt_schema(num_wings, existing))
 
     async def async_step_name(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
         errors: dict[str, str] = {}

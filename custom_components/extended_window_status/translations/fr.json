@@ -8,11 +8,11 @@
         "sliding": "Porte coulissante"
       }
     },
-    "sensor_type": {
+    "tilt_detection": {
       "options": {
-        "simple_binary": "Un capteur de contact (ouvert / fermé)",
-        "rotary": "Capteur de contact + capteur de position (détection d'inclinaison)",
-        "double_binary": "Deux capteurs de contact (détection d'inclinaison)"
+        "rotary": "Capteur de rotation",
+        "double_binary": "Second capteur d'ouverture",
+        "none": "Pas de détection d'inclinaison"
       }
     }
   },
@@ -91,35 +91,75 @@
           "center_entity": "Vantail central"
         }
       },
-      "tilt_wings": {
-        "title": "Capteurs des vantaux",
-        "description": "Sélectionnez le type de capteur et les entités pour chaque vantail.",
+      "tilt": {
+        "title": "Fenêtre oscillo-battante",
+        "description": "Choisissez le nombre de vantaux. Pour chaque vantail, sélectionnez le capteur d'ouverture et le mode de détection de l'inclinaison.",
         "data": {
-          "left_sensor_type": "Vantail gauche — type de capteur",
-          "left_primary": "Vantail gauche — capteur de contact",
-          "left_secondary": "Vantail gauche — capteur secondaire",
-          "right_sensor_type": "Vantail droit — type de capteur",
-          "right_primary": "Vantail droit — capteur de contact",
-          "right_secondary": "Vantail droit — capteur secondaire",
-          "center_sensor_type": "Vantail central — type de capteur",
-          "center_primary": "Vantail central — capteur de contact",
-          "center_secondary": "Vantail central — capteur secondaire"
-        }
-      },
-      "tilt_wing": {
-        "title": "Type de capteur et entités",
-        "description": "Sélectionnez le type de capteur et les entités pour cette fenêtre oscillo-battante.",
-        "data": {
-          "sensor_type": "Type de capteur",
-          "primary_entity": "Capteur de contact",
-          "secondary_entity": "Capteur secondaire"
+          "num_wings": "Nombre de vantaux"
+        },
+        "sections": {
+          "w1": {
+            "name": "Vantail",
+            "data": {
+              "primary_entity": "Capteur d'ouverture",
+              "tilt_detection": "Détection d'inclinaison",
+              "rotation_entity": "Capteur de rotation",
+              "tilt_entity": "Second capteur d'ouverture"
+            },
+            "data_description": {
+              "primary_entity": "Capteur de contact du vantail (ouvert / fermé).",
+              "rotation_entity": "Capteur numérique de la position de la poignée ou du vantail ; une valeur supérieure à 0 signifie incliné.",
+              "tilt_entity": "Second capteur de contact qui indique ouvert en position inclinée et ouverte (p. ex. en haut du vantail). Le capteur d'ouverture n'indique alors ouvert que lorsque le vantail est entièrement ouvert."
+            }
+          },
+          "left": {
+            "name": "Vantail gauche",
+            "data": {
+              "primary_entity": "Capteur d'ouverture",
+              "tilt_detection": "Détection d'inclinaison",
+              "rotation_entity": "Capteur de rotation",
+              "tilt_entity": "Second capteur d'ouverture"
+            },
+            "data_description": {
+              "primary_entity": "Capteur de contact du vantail (ouvert / fermé).",
+              "rotation_entity": "Capteur numérique de la position de la poignée ou du vantail ; une valeur supérieure à 0 signifie incliné.",
+              "tilt_entity": "Second capteur de contact qui indique ouvert en position inclinée et ouverte (p. ex. en haut du vantail). Le capteur d'ouverture n'indique alors ouvert que lorsque le vantail est entièrement ouvert."
+            }
+          },
+          "center": {
+            "name": "Vantail central",
+            "data": {
+              "primary_entity": "Capteur d'ouverture",
+              "tilt_detection": "Détection d'inclinaison",
+              "rotation_entity": "Capteur de rotation",
+              "tilt_entity": "Second capteur d'ouverture"
+            },
+            "data_description": {
+              "primary_entity": "Capteur de contact du vantail (ouvert / fermé).",
+              "rotation_entity": "Capteur numérique de la position de la poignée ou du vantail ; une valeur supérieure à 0 signifie incliné.",
+              "tilt_entity": "Second capteur de contact qui indique ouvert en position inclinée et ouverte (p. ex. en haut du vantail). Le capteur d'ouverture n'indique alors ouvert que lorsque le vantail est entièrement ouvert."
+            }
+          },
+          "right": {
+            "name": "Vantail droit",
+            "data": {
+              "primary_entity": "Capteur d'ouverture",
+              "tilt_detection": "Détection d'inclinaison",
+              "rotation_entity": "Capteur de rotation",
+              "tilt_entity": "Second capteur d'ouverture"
+            },
+            "data_description": {
+              "primary_entity": "Capteur de contact du vantail (ouvert / fermé).",
+              "rotation_entity": "Capteur numérique de la position de la poignée ou du vantail ; une valeur supérieure à 0 signifie incliné.",
+              "tilt_entity": "Second capteur de contact qui indique ouvert en position inclinée et ouverte (p. ex. en haut du vantail). Le capteur d'ouverture n'indique alors ouvert que lorsque le vantail est entièrement ouvert."
+            }
+          }
         }
       }
     },
     "error": {
       "name_empty": "Le nom ne peut pas être vide.",
       "wings_out_of_range": "Le nombre de vantaux n'est pas valide pour ce type de fenêtre.",
-      "secondary_required": "Un capteur secondaire est requis pour ce type de capteur.",
       "unknown": "Erreur inattendue. Veuillez vérifier les journaux."
     },
     "abort": {
@@ -201,35 +241,75 @@
           "center_entity": "Vantail central"
         }
       },
-      "tilt_wings": {
-        "title": "Capteurs des vantaux",
-        "description": "Sélectionnez le type de capteur et les entités pour chaque vantail.",
+      "tilt": {
+        "title": "Fenêtre oscillo-battante",
+        "description": "Choisissez le nombre de vantaux. Pour chaque vantail, sélectionnez le capteur d'ouverture et le mode de détection de l'inclinaison.",
         "data": {
-          "left_sensor_type": "Vantail gauche — type de capteur",
-          "left_primary": "Vantail gauche — capteur de contact",
-          "left_secondary": "Vantail gauche — capteur secondaire",
-          "right_sensor_type": "Vantail droit — type de capteur",
-          "right_primary": "Vantail droit — capteur de contact",
-          "right_secondary": "Vantail droit — capteur secondaire",
-          "center_sensor_type": "Vantail central — type de capteur",
-          "center_primary": "Vantail central — capteur de contact",
-          "center_secondary": "Vantail central — capteur secondaire"
-        }
-      },
-      "tilt_wing": {
-        "title": "Type de capteur et entités",
-        "description": "Sélectionnez le type de capteur et les entités pour cette fenêtre oscillo-battante.",
-        "data": {
-          "sensor_type": "Type de capteur",
-          "primary_entity": "Capteur de contact",
-          "secondary_entity": "Capteur secondaire"
+          "num_wings": "Nombre de vantaux"
+        },
+        "sections": {
+          "w1": {
+            "name": "Vantail",
+            "data": {
+              "primary_entity": "Capteur d'ouverture",
+              "tilt_detection": "Détection d'inclinaison",
+              "rotation_entity": "Capteur de rotation",
+              "tilt_entity": "Second capteur d'ouverture"
+            },
+            "data_description": {
+              "primary_entity": "Capteur de contact du vantail (ouvert / fermé).",
+              "rotation_entity": "Capteur numérique de la position de la poignée ou du vantail ; une valeur supérieure à 0 signifie incliné.",
+              "tilt_entity": "Second capteur de contact qui indique ouvert en position inclinée et ouverte (p. ex. en haut du vantail). Le capteur d'ouverture n'indique alors ouvert que lorsque le vantail est entièrement ouvert."
+            }
+          },
+          "left": {
+            "name": "Vantail gauche",
+            "data": {
+              "primary_entity": "Capteur d'ouverture",
+              "tilt_detection": "Détection d'inclinaison",
+              "rotation_entity": "Capteur de rotation",
+              "tilt_entity": "Second capteur d'ouverture"
+            },
+            "data_description": {
+              "primary_entity": "Capteur de contact du vantail (ouvert / fermé).",
+              "rotation_entity": "Capteur numérique de la position de la poignée ou du vantail ; une valeur supérieure à 0 signifie incliné.",
+              "tilt_entity": "Second capteur de contact qui indique ouvert en position inclinée et ouverte (p. ex. en haut du vantail). Le capteur d'ouverture n'indique alors ouvert que lorsque le vantail est entièrement ouvert."
+            }
+          },
+          "center": {
+            "name": "Vantail central",
+            "data": {
+              "primary_entity": "Capteur d'ouverture",
+              "tilt_detection": "Détection d'inclinaison",
+              "rotation_entity": "Capteur de rotation",
+              "tilt_entity": "Second capteur d'ouverture"
+            },
+            "data_description": {
+              "primary_entity": "Capteur de contact du vantail (ouvert / fermé).",
+              "rotation_entity": "Capteur numérique de la position de la poignée ou du vantail ; une valeur supérieure à 0 signifie incliné.",
+              "tilt_entity": "Second capteur de contact qui indique ouvert en position inclinée et ouverte (p. ex. en haut du vantail). Le capteur d'ouverture n'indique alors ouvert que lorsque le vantail est entièrement ouvert."
+            }
+          },
+          "right": {
+            "name": "Vantail droit",
+            "data": {
+              "primary_entity": "Capteur d'ouverture",
+              "tilt_detection": "Détection d'inclinaison",
+              "rotation_entity": "Capteur de rotation",
+              "tilt_entity": "Second capteur d'ouverture"
+            },
+            "data_description": {
+              "primary_entity": "Capteur de contact du vantail (ouvert / fermé).",
+              "rotation_entity": "Capteur numérique de la position de la poignée ou du vantail ; une valeur supérieure à 0 signifie incliné.",
+              "tilt_entity": "Second capteur de contact qui indique ouvert en position inclinée et ouverte (p. ex. en haut du vantail). Le capteur d'ouverture n'indique alors ouvert que lorsque le vantail est entièrement ouvert."
+            }
+          }
         }
       }
     },
     "error": {
       "name_empty": "Le nom ne peut pas être vide.",
       "wings_out_of_range": "Le nombre de vantaux n'est pas valide pour ce type de fenêtre.",
-      "secondary_required": "Un capteur secondaire est requis pour ce type de capteur.",
       "unknown": "Erreur inattendue. Veuillez vérifier les journaux."
     }
   },
