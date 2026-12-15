@@ -26,33 +26,36 @@ PLATFORMS: list[Platform] = [Platform.BINARY_SENSOR, Platform.SENSOR]
 
 CONFIG_SCHEMA = cv.config_entry_only_config_schema(DOMAIN)
 
-_ICONS_STATIC_PATH = f"/{DOMAIN}/icons.js"
+# Frontend modules loaded on every page: custom icon set and the config-flow assistant
+_FRONTEND_FILES = ("icons.js", "config-flow-assist.js")
 
 
-def _icons_url() -> str:
-    """Return the icons.js URL with the integration version as cache-buster."""
+def _version() -> str:
+    """Return the integration version (cache-buster for the frontend modules)."""
     try:
         manifest = json.loads(
             (Path(__file__).parent / "manifest.json").read_text()
         )
-        version = manifest.get("version", "0")
+        return str(manifest.get("version", "0"))
     except Exception:  # noqa: BLE001
-        version = "0"
-    return f"{_ICONS_STATIC_PATH}?v={version}"
+        return "0"
 
 
 async def async_setup(hass: HomeAssistant, config: dict) -> bool:
-    """Register the custom extwindow icon set as a frontend resource."""
+    """Register the extwindow icon set and the config-flow assistant as frontend modules."""
     await hass.http.async_register_static_paths([
         StaticPathConfig(
-            url_path=_ICONS_STATIC_PATH,
-            path=str(Path(__file__).parent / "icons.js"),
+            url_path=f"/{DOMAIN}/{name}",
+            path=str(Path(__file__).parent / name),
             cache_headers=False,
         )
+        for name in _FRONTEND_FILES
     ])
-    url = _icons_url()
-    add_extra_js_url(hass, url)
-    _LOGGER.debug("Registered extwindow icon set at %s", url)
+    version = _version()
+    for name in _FRONTEND_FILES:
+        url = f"/{DOMAIN}/{name}?v={version}"
+        add_extra_js_url(hass, url)
+        _LOGGER.debug("Registered frontend module %s", url)
     return True
 
 

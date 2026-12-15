@@ -126,6 +126,12 @@ Everything is on one page (requires Home Assistant 2026.12 or newer):
    - **Opening sensor** — the contact sensor of the wing.
    - **Tilt detection** — toggle *Rotation* / *Opens when tilted* / *None*; below it the matching
      sensor field appears (rotation sensor or second contact sensor), nothing for *None*.
+   - **Automatic rotation sensor:** when you pick the opening sensor and its device also has a sensor
+     measured in degrees (e.g. the rotation sensor of a Shelly BLU Door/Window), tilt detection switches
+     to *Rotation* with that sensor right away — also if *None* or *Opens when tilted* was selected.
+     This is done by a small frontend helper of the integration (`config-flow-assist.js`); it hooks into
+     the HA dialog unofficially, so after a frontend change it may stop working — the page then simply
+     works without the automatic selection.
 3. Name (pre-filled from the first opening sensor).
 
 Reconfiguring (*Configure* on the entry) opens the detail page of the window type directly; the type itself is fixed — to change it, delete the entry and add it again. The existing wings are pre-filled; changing the number of wings keeps the left and right wing.
