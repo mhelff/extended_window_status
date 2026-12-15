@@ -154,21 +154,26 @@ def _tilt_wing_section(defaults: dict) -> section:
     After validation HA only returns the value of the active choice, so the kind is
     derived from it: "none" → no tilt detection, a contact entity → second opening sensor,
     any other entity → rotation sensor.
+
+    Pre-fill: the frontend (2026.12) always assigns a choose field's suggested value to the
+    FIRST choice and wraps it as {active_choice: first, first: value}. So the suggested value
+    is the plain stored value, and the stored kind of tilt detection is listed first.
     """
+    choices = {
+        TILT_DETECTION_ROTARY: {"selector": {"entity": {}}},
+        TILT_DETECTION_SECOND_CONTACT: {"selector": {"entity": {"domain": _CONTACT_DOMAINS}}},
+        TILT_DETECTION_NONE: {"selector": {"constant": {"value": TILT_DETECTION_NONE, "label": ""}}},
+    }
+    kind = defaults.get("tilt_kind")
+    if kind in choices:
+        choices = {kind: choices[kind], **{k: v for k, v in choices.items() if k != kind}}
     return section(probatio.Schema({
         probatio.Required(
             "primary_entity", description={"suggested_value": defaults.get("primary_entity")}
         ): selector({"entity": {"domain": _CONTACT_DOMAINS}}),
         probatio.Required(
-            "tilt", description={"suggested_value": defaults.get("tilt", {"active_choice": TILT_DETECTION_ROTARY})}
-        ): selector({"choose": {
-            "choices": {
-                TILT_DETECTION_ROTARY: {"selector": {"entity": {}}},
-                TILT_DETECTION_SECOND_CONTACT: {"selector": {"entity": {"domain": _CONTACT_DOMAINS}}},
-                TILT_DETECTION_NONE: {"selector": {"constant": {"value": TILT_DETECTION_NONE, "label": ""}}},
-            },
-            "translation_key": "tilt_detection",
-        }}),
+            "tilt", description={"suggested_value": defaults.get("tilt")}
+        ): selector({"choose": {"choices": choices, "translation_key": "tilt_detection"}}),
     }), {"collapsed": False})
 
 
@@ -195,10 +200,10 @@ def _tilt_section_defaults(key: str, existing_wings: list) -> dict:
     w = existing_wings[index]
     st = w.get("sensor_type")
     if st in (SENSOR_TYPE_ROTARY, SENSOR_TYPE_DOUBLE) and w.get("secondary_entity"):
-        tilt = {"active_choice": st, st: w["secondary_entity"]}
+        kind, value = st, w["secondary_entity"]
     else:
-        tilt = {"active_choice": TILT_DETECTION_NONE, TILT_DETECTION_NONE: TILT_DETECTION_NONE}
-    return {"primary_entity": w.get("primary_entity"), "tilt": tilt}
+        kind, value = TILT_DETECTION_NONE, TILT_DETECTION_NONE
+    return {"primary_entity": w.get("primary_entity"), "tilt_kind": kind, "tilt": value}
 
 
 def _tilt_wing_from_section(sec: dict) -> dict:
