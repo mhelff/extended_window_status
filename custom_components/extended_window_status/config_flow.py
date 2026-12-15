@@ -25,23 +25,9 @@ from .const import (
     WINDOW_TYPE_SLIDING,
     WINDOW_TYPE_TILT,
     WING_NAMES,
-    WINGS_MAX,
-    WINGS_MIN,
 )
 
 _LOGGER = logging.getLogger(__name__)
-
-
-_WING_LABELS: dict[str, dict[str, str]] = {
-    "left":   {"de": "links",   "fr": "gauche", "en": "left"},
-    "right":  {"de": "rechts",  "fr": "droite", "en": "right"},
-    "center": {"de": "mitte",   "fr": "centre", "en": "center"},
-}
-
-
-def _wing_label(hass: Any, name: str) -> str:
-    lang = (getattr(getattr(hass, "config", None), "language", None) or "en")[:2].lower()
-    return _WING_LABELS.get(name, {}).get(lang) or _WING_LABELS.get(name, {}).get("en", name)
 
 
 # ---------------------------------------------------------------------------
@@ -54,7 +40,6 @@ def _type_schema(defaults: dict | None = None) -> vol.Schema:
         vol.Required("window_type", default=d.get("window_type", WINDOW_TYPE_TILT)): selector({
             "select": {
                 "options": [
-                    {"label": "simple", "value": WINDOW_TYPE_SIMPLE},
                     {"label": "tilt",   "value": WINDOW_TYPE_TILT},
                     {"label": "skylight", "value": WINDOW_TYPE_SKYLIGHT},
                     {"label": "sliding",  "value": WINDOW_TYPE_SLIDING},
@@ -69,16 +54,6 @@ def _name_schema(defaults: dict | None = None) -> vol.Schema:
     d = defaults or {}
     return vol.Schema({
         vol.Required(CONF_NAME, default=d.get(CONF_NAME, "")): selector({"text": {}}),
-    })
-
-
-def _num_wings_schema(window_type: str, defaults: dict | None = None) -> vol.Schema:
-    d = defaults or {}
-    lo, hi = WINGS_MIN[window_type], WINGS_MAX[window_type]
-    return vol.Schema({
-        vol.Required("num_wings", default=d.get("num_wings", str(lo))): selector({
-            "select": {"options": [{"label": str(n), "value": str(n)} for n in range(lo, hi + 1)]}
-        }),
     })
 
 
@@ -107,33 +82,11 @@ def _sliding_schema(defaults: dict | None = None) -> vol.Schema:
     })
 
 
-def _simple_wing_schema(defaults: dict | None = None) -> vol.Schema:
-    """Single-wing simple: one contact sensor, no wing label."""
-    d = defaults or {}
-    return vol.Schema({
-        vol.Required("primary_entity", default=d.get("primary_entity")): selector(
-            {"entity": {"domain": ["binary_sensor", "input_boolean"]}}
-        ),
-    })
-
-
-def _simple_wings_schema(num_wings: int, defaults: dict | None = None) -> vol.Schema:
-    """Multi-wing simple: one contact sensor per wing, all on one page."""
-    d = defaults or {}
-    return vol.Schema({
-        vol.Required(f"{name}_entity", default=d.get(f"{name}_entity")): selector(
-            {"entity": {"domain": ["binary_sensor", "input_boolean"]}}
-        )
-        for name in WING_NAMES.get(num_wings, [])
-    })
-
-
-# Tilt window: one page with the number of wings and one section per wing. Sections and
-# the tilt-detection sensor are shown/hidden live via `visible` conditions (HA 2026.12+).
+# Tilt / multi-wing window: one page with the number of wings and one section per wing;
+# sections and sensor fields are shown/hidden live (HA 2026.12+).
 TILT_DETECTION_ROTARY = SENSOR_TYPE_ROTARY
 TILT_DETECTION_SECOND_CONTACT = SENSOR_TYPE_DOUBLE
 TILT_DETECTION_NONE = "none"
-
 
 
 # Wing sections are keyed by position; left/right are shared by 2 and 3 wings.
@@ -240,14 +193,6 @@ def _entity_suggested_name(hass: Any, entity_id: str) -> str:
     return entity_id.split(".")[-1].replace("_", " ").title()
 
 
-def _existing_simple_wings_defaults(existing_wings: list, num_wings: int) -> dict:
-    defaults: dict = {}
-    for i, name in enumerate(WING_NAMES.get(num_wings, [])):
-        if i < len(existing_wings):
-            defaults[f"{name}_entity"] = existing_wings[i].get("primary_entity")
-    return defaults
-
-
 # ---------------------------------------------------------------------------
 # Config Flow
 # ---------------------------------------------------------------------------
@@ -267,9 +212,7 @@ class ExtendedWindowStatusConfigFlow(ConfigFlow, domain=DOMAIN):
             if window_type == WINDOW_TYPE_SKYLIGHT:
                 self._temp_data["num_wings"] = 1
                 return await self.async_step_skylight()
-            if window_type == WINDOW_TYPE_TILT:
-                return await self.async_step_tilt()
-            return await self.async_step_num_wings()
+            return await self.async_step_tilt()
         return self.async_show_form(step_id="user", data_schema=_type_schema())
 
     async def async_step_skylight(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
@@ -295,50 +238,6 @@ class ExtendedWindowStatusConfigFlow(ConfigFlow, domain=DOMAIN):
             ]
             return await self.async_step_name()
         return self.async_show_form(step_id="sliding", data_schema=_sliding_schema(), errors=errors)
-
-    async def async_step_num_wings(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
-        errors: dict[str, str] = {}
-        window_type: str = self._temp_data["window_type"]
-        if user_input is not None:
-            try:
-                num_wings = int(user_input["num_wings"])
-            except (ValueError, TypeError):
-                num_wings = 0
-            if not (WINGS_MIN[window_type] <= num_wings <= WINGS_MAX[window_type]):
-                errors["num_wings"] = "wings_out_of_range"
-            else:
-                self._temp_data["num_wings"] = num_wings
-                return await (self.async_step_simple_wing() if num_wings == 1 else self.async_step_simple_wings())
-        return self.async_show_form(
-            step_id="num_wings",
-            data_schema=_num_wings_schema(window_type),
-            errors=errors,
-            description_placeholders={"window_type": window_type},
-        )
-
-    async def async_step_simple_wing(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
-        """Single-wing simple window."""
-        errors: dict[str, str] = {}
-        if user_input is not None:
-            self._temp_data["wings"] = [{
-                "sensor_type": SENSOR_TYPE_SIMPLE,
-                "primary_entity": user_input["primary_entity"],
-                "secondary_entity": None,
-            }]
-            return await self.async_step_name()
-        return self.async_show_form(step_id="simple_wing", data_schema=_simple_wing_schema(), errors=errors)
-
-    async def async_step_simple_wings(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
-        """Multi-wing simple window: all wings on one page."""
-        errors: dict[str, str] = {}
-        num_wings: int = self._temp_data["num_wings"]
-        if user_input is not None:
-            self._temp_data["wings"] = [
-                {"sensor_type": SENSOR_TYPE_SIMPLE, "primary_entity": user_input[f"{name}_entity"], "secondary_entity": None}
-                for name in WING_NAMES.get(num_wings, [])
-            ]
-            return await self.async_step_name()
-        return self.async_show_form(step_id="simple_wings", data_schema=_simple_wings_schema(num_wings), errors=errors)
 
     async def async_step_tilt(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
         """Tilt window: number of wings and the sensors of every wing on one page."""
@@ -397,10 +296,10 @@ class ExtendedWindowStatusOptionsFlow(OptionsFlow):
             if window_type == WINDOW_TYPE_SKYLIGHT:
                 self._temp_data["num_wings"] = 1
                 return await self.async_step_skylight()
-            if window_type == WINDOW_TYPE_TILT:
-                return await self.async_step_tilt()
-            return await self.async_step_num_wings()
-        defaults = {"window_type": current.get("window_type", WINDOW_TYPE_TILT)}
+            return await self.async_step_tilt()
+        # "simple" can no longer be chosen; such entries are edited as tilt windows without tilt detection
+        window_type = current.get("window_type", WINDOW_TYPE_TILT)
+        defaults = {"window_type": WINDOW_TYPE_TILT if window_type == WINDOW_TYPE_SIMPLE else window_type}
         return self.async_show_form(step_id="init", data_schema=_type_schema(defaults))
 
     async def async_step_skylight(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
@@ -438,54 +337,6 @@ class ExtendedWindowStatusOptionsFlow(OptionsFlow):
             defaults["left_entity"]  = existing[0]["primary_entity"]
             defaults["right_entity"] = existing[1]["primary_entity"]
         return self.async_show_form(step_id="sliding", data_schema=_sliding_schema(defaults), errors=errors)
-
-    async def async_step_num_wings(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
-        errors: dict[str, str] = {}
-        window_type: str = self._temp_data["window_type"]
-        existing_wings: list[dict] = self._temp_data.get("existing_wings", [])
-        if user_input is not None:
-            try:
-                num_wings = int(user_input["num_wings"])
-            except (ValueError, TypeError):
-                num_wings = 0
-            if not (WINGS_MIN[window_type] <= num_wings <= WINGS_MAX[window_type]):
-                errors["num_wings"] = "wings_out_of_range"
-            else:
-                self._temp_data["num_wings"] = num_wings
-                return await (self.async_step_simple_wing() if num_wings == 1 else self.async_step_simple_wings())
-        defaults = {"num_wings": str(len(existing_wings) or WINGS_MIN[window_type])}
-        return self.async_show_form(
-            step_id="num_wings",
-            data_schema=_num_wings_schema(window_type, defaults),
-            errors=errors,
-            description_placeholders={"window_type": window_type},
-        )
-
-    async def async_step_simple_wing(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
-        errors: dict[str, str] = {}
-        existing = self._temp_data.get("existing_wings", [])
-        if user_input is not None:
-            self._temp_data["wings"] = [{
-                "sensor_type": SENSOR_TYPE_SIMPLE,
-                "primary_entity": user_input["primary_entity"],
-                "secondary_entity": None,
-            }]
-            return await self.async_step_name()
-        defaults = {"primary_entity": existing[0]["primary_entity"]} if existing else {}
-        return self.async_show_form(step_id="simple_wing", data_schema=_simple_wing_schema(defaults), errors=errors)
-
-    async def async_step_simple_wings(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
-        errors: dict[str, str] = {}
-        num_wings: int = self._temp_data["num_wings"]
-        existing = self._temp_data.get("existing_wings", [])
-        if user_input is not None:
-            self._temp_data["wings"] = [
-                {"sensor_type": SENSOR_TYPE_SIMPLE, "primary_entity": user_input[f"{name}_entity"], "secondary_entity": None}
-                for name in WING_NAMES.get(num_wings, [])
-            ]
-            return await self.async_step_name()
-        defaults = _existing_simple_wings_defaults(existing, num_wings)
-        return self.async_show_form(step_id="simple_wings", data_schema=_simple_wings_schema(num_wings, defaults), errors=errors)
 
     async def async_step_tilt(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
         """Tilt window: number of wings and the sensors of every wing on one page."""

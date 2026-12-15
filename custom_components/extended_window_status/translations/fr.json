@@ -2,8 +2,7 @@
   "selector": {
     "window_type": {
       "options": {
-        "simple": "Fenêtre simple",
-        "tilt": "Fenêtre oscillo-battante",
+        "tilt": "Fenêtre (oscillo-battante / multi-vantaux)",
         "skylight": "Fenêtre de toit",
         "sliding": "Porte coulissante"
       }
@@ -25,31 +24,6 @@
           "window_type": "Type"
         }
       },
-      "wing": {
-        "title": "Type de capteur et entités",
-        "description": "Sélectionnez le type de capteur et les entités pour cette fenêtre oscillo-battante.",
-        "data": {
-          "sensor_type": "Type de capteur",
-          "primary_entity": "Capteur principal (ouvert/fermé)",
-          "secondary_entity": "Capteur secondaire (rotation ou deuxième binaire)"
-        }
-      },
-      "wing_single": {
-        "title": "Capteur du vantail",
-        "description": "Sélectionnez le type de capteur et les entités. Le capteur secondaire est requis pour tous les types sauf 'Capteur binaire simple'.",
-        "data": {
-          "sensor_type": "Type de capteur",
-          "primary_entity": "Capteur principal (ouvert/fermé)",
-          "secondary_entity": "Capteur secondaire (rotation ou deuxième binaire)"
-        }
-      },
-      "num_wings": {
-        "title": "Nombre de vantaux",
-        "description": "Combien de vantaux s'ouvrent indépendamment pour ce {window_type} ?",
-        "data": {
-          "num_wings": "Nombre de vantaux"
-        }
-      },
       "sliding": {
         "title": "Vantaux de la porte coulissante",
         "description": "Sélectionnez le capteur de contact de chaque vantail.",
@@ -75,24 +49,8 @@
           "name": "Nom"
         }
       },
-      "simple_wing": {
-        "title": "Capteur de contact",
-        "description": "Sélectionnez le capteur de contact (ouvert / fermé).",
-        "data": {
-          "primary_entity": "Capteur de contact"
-        }
-      },
-      "simple_wings": {
-        "title": "Capteurs des vantaux",
-        "description": "Sélectionnez le capteur de contact pour chaque vantail.",
-        "data": {
-          "left_entity": "Vantail gauche",
-          "right_entity": "Vantail droit",
-          "center_entity": "Vantail central"
-        }
-      },
       "tilt": {
-        "title": "Fenêtre oscillo-battante",
+        "title": "Fenêtre (oscillo-battante / multi-vantaux)",
         "description": "Choisissez le nombre de vantaux. Pour chaque vantail, sélectionnez le capteur d'ouverture et le mode de détection de l'inclinaison.",
         "data": {
           "num_wings": "Nombre de vantaux"
@@ -147,7 +105,6 @@
     },
     "error": {
       "name_empty": "Le nom ne peut pas être vide.",
-      "wings_out_of_range": "Le nombre de vantaux n'est pas valide pour ce type de fenêtre.",
       "unknown": "Erreur inattendue. Veuillez vérifier les journaux."
     },
     "abort": {
@@ -163,31 +120,6 @@
           "window_type": "Type"
         }
       },
-      "wing": {
-        "title": "Type de capteur et entités",
-        "description": "Sélectionnez le type de capteur et les entités pour cette fenêtre oscillo-battante.",
-        "data": {
-          "sensor_type": "Type de capteur",
-          "primary_entity": "Capteur principal (ouvert/fermé)",
-          "secondary_entity": "Capteur secondaire (rotation ou deuxième binaire)"
-        }
-      },
-      "wing_single": {
-        "title": "Capteur du vantail",
-        "description": "Mettre à jour le type de capteur et les entités.",
-        "data": {
-          "sensor_type": "Type de capteur",
-          "primary_entity": "Capteur principal (ouvert/fermé)",
-          "secondary_entity": "Capteur secondaire (rotation ou deuxième binaire)"
-        }
-      },
-      "num_wings": {
-        "title": "Nombre de vantaux",
-        "description": "Combien de vantaux s'ouvrent indépendamment pour ce {window_type} ?",
-        "data": {
-          "num_wings": "Nombre de vantaux"
-        }
-      },
       "sliding": {
         "title": "Vantaux de la porte coulissante",
         "description": "Sélectionnez le capteur de contact de chaque vantail.",
@@ -213,24 +145,8 @@
           "name": "Nom"
         }
       },
-      "simple_wing": {
-        "title": "Capteur de contact",
-        "description": "Sélectionnez le capteur de contact (ouvert / fermé).",
-        "data": {
-          "primary_entity": "Capteur de contact"
-        }
-      },
-      "simple_wings": {
-        "title": "Capteurs des vantaux",
-        "description": "Sélectionnez le capteur de contact pour chaque vantail.",
-        "data": {
-          "left_entity": "Vantail gauche",
-          "right_entity": "Vantail droit",
-          "center_entity": "Vantail central"
-        }
-      },
       "tilt": {
-        "title": "Fenêtre oscillo-battante",
+        "title": "Fenêtre (oscillo-battante / multi-vantaux)",
         "description": "Choisissez le nombre de vantaux. Pour chaque vantail, sélectionnez le capteur d'ouverture et le mode de détection de l'inclinaison.",
         "data": {
           "num_wings": "Nombre de vantaux"
@@ -285,7 +201,6 @@
     },
     "error": {
       "name_empty": "Le nom ne peut pas être vide.",
-      "wings_out_of_range": "Le nombre de vantaux n'est pas valide pour ce type de fenêtre.",
       "unknown": "Erreur inattendue. Veuillez vérifier les journaux."
     }
   },

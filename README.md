@@ -80,7 +80,7 @@ The **binary sensor** and **extended status sensor** expose these extra state at
 
 | Attribute | Type | Example | Description |
 |-----------|------|---------|-------------|
-| `window_type` | string | `tilt` | Window type: `simple`, `tilt`, `skylight`, or `sliding` |
+| `window_type` | string | `tilt` | Window type: `tilt`, `skylight`, or `sliding` (`simple` only for older entries) |
 | `num_wings` | int | `2` | Number of configured wings / panels |
 | `wings` | string | `left,right` | Comma-separated wing abbreviations |
 
@@ -100,8 +100,7 @@ Wing abbreviations by count:
 
 | Type | Panels | Description |
 |------|--------|-------------|
-| `simple` | 2–3 | Standard casement — open or closed, no tilt |
-| `tilt` | 1–3 | European tilt-and-turn — closed, tilted, or open |
+| `tilt` | 1–3 | Window (tilt / multi-wing) — per wing closed, tilted or open; tilt detection optional per wing |
 | `skylight` | 1 | Roof window |
 | `sliding` | 2 | Sliding door — each panel independently open or closed |
 
@@ -115,9 +114,10 @@ Wing abbreviations by count:
 
 > *Tilt windows*: per wing choose the tilt detection — **Rotation sensor**, **Second opening sensor** or **No tilt detection**.  
 > *Skylights* use **Binary sensor + rotation** with opening angles.  
-> *Sliding doors* and *simple windows* use **Simple binary sensor** — one per panel.
+> *Sliding doors* use **Simple binary sensor** — one per panel. A window without tilt is set up as *Window (tilt / multi-wing)* with tilt detection *None*.
+> Existing entries of the former type `simple` keep working; editing them opens the tilt/multi-wing page.
 
-### Setting up a tilt window
+### Setting up a window (tilt / multi-wing)
 
 Everything is on one page (requires Home Assistant 2026.12 or newer):
 

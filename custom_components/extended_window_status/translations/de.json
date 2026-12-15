@@ -2,8 +2,7 @@
   "selector": {
     "window_type": {
       "options": {
-        "simple": "Einfaches Fenster",
-        "tilt": "Kipp-Fenster",
+        "tilt": "Fenster (Kipp/Mehrflügel)",
         "skylight": "Dachfenster",
         "sliding": "Schiebetür"
       }
@@ -25,31 +24,6 @@
           "window_type": "Typ"
         }
       },
-      "wing": {
-        "title": "Sensortyp und Sensoren",
-        "description": "Sensortyp und Sensoren für dieses Kippfenster auswählen.",
-        "data": {
-          "sensor_type": "Sensortyp",
-          "primary_entity": "Primärer Sensor (Offen/Geschlossen)",
-          "secondary_entity": "Zweiter Sensor (Rotation oder zweiter Binär-Sensor)"
-        }
-      },
-      "wing_single": {
-        "title": "Sensor konfigurieren",
-        "description": "Sensortyp und Entität(en) auswählen. Der zweite Sensor ist für alle Typen außer 'Einfacher Binär-Sensor' erforderlich.",
-        "data": {
-          "sensor_type": "Sensortyp",
-          "primary_entity": "Primärer Sensor (Offen/Geschlossen)",
-          "secondary_entity": "Zweiter Sensor (Rotation oder zweiter Binär-Sensor)"
-        }
-      },
-      "num_wings": {
-        "title": "Anzahl Flügel",
-        "description": "Wie viele unabhängig öffnende Flügel hat das {window_type}?",
-        "data": {
-          "num_wings": "Anzahl Flügel"
-        }
-      },
       "sliding": {
         "title": "Schiebetür-Paneele",
         "description": "Kontaktsensor für jedes Paneel auswählen.",
@@ -75,24 +49,8 @@
           "name": "Name"
         }
       },
-      "simple_wing": {
-        "title": "Kontaktsensor",
-        "description": "Kontaktsensor (offen / geschlossen) auswählen.",
-        "data": {
-          "primary_entity": "Kontaktsensor"
-        }
-      },
-      "simple_wings": {
-        "title": "Flügelsensoren",
-        "description": "Kontaktsensor für jeden Flügel auswählen.",
-        "data": {
-          "left_entity": "Linker Flügel",
-          "right_entity": "Rechter Flügel",
-          "center_entity": "Mittlerer Flügel"
-        }
-      },
       "tilt": {
-        "title": "Kipp-Fenster",
+        "title": "Fenster (Kipp/Mehrflügel)",
         "description": "Anzahl der Flügel wählen. Für jeden Flügel den Öffnungssensor und die Art der Kipp-Erkennung festlegen.",
         "data": {
           "num_wings": "Anzahl Flügel"
@@ -147,7 +105,6 @@
     },
     "error": {
       "name_empty": "Name darf nicht leer sein.",
-      "wings_out_of_range": "Anzahl der Flügel ist für diesen Fenstertyp ungültig.",
       "unknown": "Unerwarteter Fehler. Bitte die Logs prüfen."
     },
     "abort": {
@@ -163,31 +120,6 @@
           "window_type": "Typ"
         }
       },
-      "wing": {
-        "title": "Sensortyp und Sensoren",
-        "description": "Sensortyp und Sensoren für dieses Kippfenster auswählen.",
-        "data": {
-          "sensor_type": "Sensortyp",
-          "primary_entity": "Primärer Sensor (Offen/Geschlossen)",
-          "secondary_entity": "Zweiter Sensor (Rotation oder zweiter Binär-Sensor)"
-        }
-      },
-      "wing_single": {
-        "title": "Sensor konfigurieren",
-        "description": "Sensortyp und Entität(en) aktualisieren.",
-        "data": {
-          "sensor_type": "Sensortyp",
-          "primary_entity": "Primärer Sensor (Offen/Geschlossen)",
-          "secondary_entity": "Zweiter Sensor (Rotation oder zweiter Binär-Sensor)"
-        }
-      },
-      "num_wings": {
-        "title": "Anzahl Flügel",
-        "description": "Wie viele unabhängig öffnende Flügel hat das {window_type}?",
-        "data": {
-          "num_wings": "Anzahl Flügel"
-        }
-      },
       "sliding": {
         "title": "Schiebetür-Paneele",
         "description": "Kontaktsensor für jedes Paneel auswählen.",
@@ -213,24 +145,8 @@
           "name": "Name"
         }
       },
-      "simple_wing": {
-        "title": "Kontaktsensor",
-        "description": "Kontaktsensor (offen / geschlossen) auswählen.",
-        "data": {
-          "primary_entity": "Kontaktsensor"
-        }
-      },
-      "simple_wings": {
-        "title": "Flügelsensoren",
-        "description": "Kontaktsensor für jeden Flügel auswählen.",
-        "data": {
-          "left_entity": "Linker Flügel",
-          "right_entity": "Rechter Flügel",
-          "center_entity": "Mittlerer Flügel"
-        }
-      },
       "tilt": {
-        "title": "Kipp-Fenster",
+        "title": "Fenster (Kipp/Mehrflügel)",
         "description": "Anzahl der Flügel wählen. Für jeden Flügel den Öffnungssensor und die Art der Kipp-Erkennung festlegen.",
         "data": {
           "num_wings": "Anzahl Flügel"
@@ -285,7 +201,6 @@
     },
     "error": {
       "name_empty": "Name darf nicht leer sein.",
-      "wings_out_of_range": "Anzahl der Flügel ist für diesen Fenstertyp ungültig.",
       "unknown": "Unerwarteter Fehler. Bitte die Logs prüfen."
     }
   },

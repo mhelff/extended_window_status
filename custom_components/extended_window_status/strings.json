@@ -2,8 +2,7 @@
   "selector": {
     "window_type": {
       "options": {
-        "simple": "Simple window",
-        "tilt": "Tilt window",
+        "tilt": "Window (tilt / multi-wing)",
         "skylight": "Skylight / roof window",
         "sliding": "Sliding door"
       }
@@ -25,31 +24,6 @@
           "window_type": "Type"
         }
       },
-      "wing": {
-        "title": "Sensor type and entities",
-        "description": "Select the sensor type and entities for this tilt window.",
-        "data": {
-          "sensor_type": "Sensor type",
-          "primary_entity": "Primary sensor (open/closed)",
-          "secondary_entity": "Secondary sensor (rotation or second binary)"
-        }
-      },
-      "wing_single": {
-        "title": "Wing sensor",
-        "description": "Select the sensor type and entity(ies). The secondary sensor is required for all types except 'Simple binary sensor'.",
-        "data": {
-          "sensor_type": "Sensor type",
-          "primary_entity": "Primary sensor (open/closed)",
-          "secondary_entity": "Secondary sensor (rotation or second binary)"
-        }
-      },
-      "num_wings": {
-        "title": "Number of panels",
-        "description": "How many independently opening panels does the {window_type} have?",
-        "data": {
-          "num_wings": "Number of panels"
-        }
-      },
       "sliding": {
         "title": "Sliding door panels",
         "description": "Select the contact sensor for each panel.",
@@ -75,24 +49,8 @@
           "name": "Name"
         }
       },
-      "simple_wing": {
-        "title": "Contact sensor",
-        "description": "Select the open / close contact sensor.",
-        "data": {
-          "primary_entity": "Contact sensor"
-        }
-      },
-      "simple_wings": {
-        "title": "Wing sensors",
-        "description": "Select the contact sensor for each wing.",
-        "data": {
-          "left_entity": "Left wing",
-          "right_entity": "Right wing",
-          "center_entity": "Center wing"
-        }
-      },
       "tilt": {
-        "title": "Tilt window",
+        "title": "Window (tilt / multi-wing)",
         "description": "Choose the number of wings. For each wing, select the contact sensor and how tilting is detected.",
         "data": {
           "num_wings": "Number of wings"
@@ -147,7 +105,6 @@
     },
     "error": {
       "name_empty": "Name must not be empty.",
-      "wings_out_of_range": "Number of wings is not valid for this window type.",
       "unknown": "Unexpected error. Please check the logs."
     },
     "abort": {
@@ -163,31 +120,6 @@
           "window_type": "Type"
         }
       },
-      "wing": {
-        "title": "Sensor type and entities",
-        "description": "Select the sensor type and entities for this tilt window.",
-        "data": {
-          "sensor_type": "Sensor type",
-          "primary_entity": "Primary sensor (open/closed)",
-          "secondary_entity": "Secondary sensor (rotation or second binary)"
-        }
-      },
-      "wing_single": {
-        "title": "Wing sensor",
-        "description": "Update the sensor type and entity(ies).",
-        "data": {
-          "sensor_type": "Sensor type",
-          "primary_entity": "Primary sensor (open/closed)",
-          "secondary_entity": "Secondary sensor (rotation or second binary)"
-        }
-      },
-      "num_wings": {
-        "title": "Number of panels",
-        "description": "How many independently opening panels does the {window_type} have?",
-        "data": {
-          "num_wings": "Number of panels"
-        }
-      },
       "sliding": {
         "title": "Sliding door panels",
         "description": "Select the contact sensor for each panel.",
@@ -213,24 +145,8 @@
           "name": "Name"
         }
       },
-      "simple_wing": {
-        "title": "Contact sensor",
-        "description": "Select the open / close contact sensor.",
-        "data": {
-          "primary_entity": "Contact sensor"
-        }
-      },
-      "simple_wings": {
-        "title": "Wing sensors",
-        "description": "Select the contact sensor for each wing.",
-        "data": {
-          "left_entity": "Left wing",
-          "right_entity": "Right wing",
-          "center_entity": "Center wing"
-        }
-      },
       "tilt": {
-        "title": "Tilt window",
+        "title": "Window (tilt / multi-wing)",
         "description": "Choose the number of wings. For each wing, select the contact sensor and how tilting is detected.",
         "data": {
           "num_wings": "Number of wings"
@@ -285,7 +201,6 @@
     },
     "error": {
       "name_empty": "Name must not be empty.",
-      "wings_out_of_range": "Number of wings is not valid for this window type.",
       "unknown": "Unexpected error. Please check the logs."
     }
   },
