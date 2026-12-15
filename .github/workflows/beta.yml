@@ -1,0 +1,58 @@
+name: Beta
+
+# Every push to main that passes CI becomes a pre-release (vX.Y.ZbN). The Marketplace only
+# offers it to users who turn on the Pre-release switch of this repository.
+on:
+  workflow_run:
+    workflows: [CI]
+    types: [completed]
+    branches: [main]
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+jobs:
+  beta:
+    if: github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push'
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+      SHA: ${{ github.event.workflow_run.head_sha }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.workflow_run.head_sha }}
+          fetch-depth: 0
+
+      - name: Compute version
+        id: v
+        run: python3 .github/scripts/version.py beta "$SHA" >> "$GITHUB_OUTPUT"
+
+      - name: Skip if this commit already has a beta
+        id: exists
+        run: |
+          if git tag --points-at "$SHA" | grep -q .; then
+            echo "Commit $SHA is already tagged: $(git tag --points-at "$SHA" | tr '\n' ' ')"
+            echo "skip=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Build ZIP
+        if: steps.exists.outputs.skip != 'true'
+        run: sh .github/scripts/build-zip.sh "${{ steps.v.outputs.version }}"
+
+      - name: Create pre-release
+        if: steps.exists.outputs.skip != 'true'
+        env:
+          VERSION: ${{ steps.v.outputs.version }}
+          PREVIOUS: ${{ steps.v.outputs.previous }}
+        run: |
+          git tag "v$VERSION" "$SHA"
+          git push origin "v$VERSION"
+          gh release create "v$VERSION" extended_window_status.zip \
+            --verify-tag --prerelease --latest=false \
+            --title "v$VERSION (beta)" \
+            --generate-notes ${PREVIOUS:+--notes-start-tag "$PREVIOUS"}

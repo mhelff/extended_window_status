@@ -228,3 +228,13 @@ When a device has more than one wing or panel, states are combined as follows:
 
 A source sensor in state `unavailable` or `unknown` is treated as unknown — never as `closed`.
 This prevents automation false negatives (e.g. heating/alarm seeing "closed" while the sensor is offline).
+
+## Versions and betas
+
+- **Releases** are published by hand (*Actions → Release → Run workflow*, bump `patch`/`minor`/`major`
+  or an explicit version). The Marketplace offers them under *Settings → Updates*.
+- **Betas:** every change on `main` that passes CI becomes a pre-release `vX.Y.ZbN`
+  (next patch version, `N` = commits since the last release). You only get them after turning on the
+  *Pre-release* switch of this repository in the Marketplace. A regular release removes the betas it replaces.
+- Releases ship as `extended_window_status.zip` with the version stamped into `manifest.json`;
+  the version in the repository's `manifest.json` is a placeholder (`0.0.0`).

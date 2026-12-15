@@ -1,35 +1,81 @@
 name: Release
 
+# Regular release, started by hand: Actions → Release → Run workflow.
 on:
-  push:
-    tags:
-      - "v*"
+  workflow_dispatch:
+    inputs:
+      bump:
+        description: "Version bump (ignored if a version is given)"
+        type: choice
+        options: [patch, minor, major]
+        default: patch
+      version:
+        description: "Explicit version, e.g. 1.13.0 (optional)"
+        required: false
+      dry_run:
+        description: "Only compute the version and build the ZIP, publish nothing"
+        type: boolean
+        default: false
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+permissions:
+  contents: write
 
 jobs:
   release:
-    name: Create GitHub Release
     runs-on: ubuntu-latest
-    permissions:
-      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
     steps:
-      - uses: actions/checkout@v4
-
-      - name: Get version from tag
-        id: version
-        run: echo "version=${GITHUB_REF_NAME#v}" >> "$GITHUB_OUTPUT"
-
-      - name: Verify manifest version matches tag
+      - name: Only from main
+        if: github.ref != 'refs/heads/main'
         run: |
-          manifest_version=$(python3 -c "import json; print(json.load(open('custom_components/extended_window_status/manifest.json'))['version'])")
-          tag_version="${{ steps.version.outputs.version }}"
-          if [ "$manifest_version" != "$tag_version" ]; then
-            echo "ERROR: manifest.json version ($manifest_version) != tag ($tag_version)"
-            exit 1
-          fi
+          echo "Releases are only made from main (got $GITHUB_REF)"
+          exit 1
 
-      - name: Create Release
-        uses: softprops/action-gh-release@v2
+      - uses: actions/checkout@v4
         with:
-          name: "v${{ steps.version.outputs.version }}"
-          generate_release_notes: true
-          make_latest: true
+          fetch-depth: 0
+
+      - name: CI must be green for this commit
+        run: |
+          SHA=$(git rev-parse HEAD)
+          result=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/ci.yml/runs?head_sha=$SHA&event=push" \
+            --jq '[.workflow_runs[] | .conclusion] | first // "missing"')
+          echo "CI for $SHA: $result"
+          [ "$result" = "success" ]
+
+      - name: Compute version
+        id: v
+        run: python3 .github/scripts/version.py release "${{ inputs.version || inputs.bump }}" | tee -a "$GITHUB_OUTPUT"
+
+      - name: Build ZIP
+        run: |
+          sh .github/scripts/build-zip.sh "${{ steps.v.outputs.version }}"
+          unzip -p extended_window_status.zip manifest.json | grep '"version"'
+
+      - name: Create release
+        if: ${{ !inputs.dry_run }}
+        env:
+          VERSION: ${{ steps.v.outputs.version }}
+          PREVIOUS: ${{ steps.v.outputs.previous }}
+        run: |
+          git tag "v$VERSION" HEAD
+          git push origin "v$VERSION"
+          gh release create "v$VERSION" extended_window_status.zip \
+            --verify-tag --latest \
+            --title "v$VERSION" \
+            --generate-notes ${PREVIOUS:+--notes-start-tag "$PREVIOUS"}
+
+      - name: Remove the betas that this release replaces
+        if: ${{ !inputs.dry_run }}
+        run: |
+          gh release list --limit 200 --json tagName,isPrerelease \
+            --jq '.[] | select(.isPrerelease) | .tagName' |
+          while read -r tag; do
+            echo "deleting pre-release $tag"
+            gh release delete "$tag" --cleanup-tag --yes
+          done
