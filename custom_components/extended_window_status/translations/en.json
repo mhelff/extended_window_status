@@ -9,7 +9,7 @@
       }
     },
     "tilt_detection": {
-      "options": {
+      "choices": {
         "rotary": "Rotation",
         "double_binary": "Opens when tilted",
         "none": "None"
@@ -102,56 +102,44 @@
             "name": "Wing",
             "data": {
               "primary_entity": "Opening sensor",
-              "tilt_detection": "Tilt detection",
-              "rotation_entity": "Rotation sensor",
-              "tilt_entity": "Second opening sensor"
+              "tilt": "Tilt detection"
             },
             "data_description": {
               "primary_entity": "Contact sensor of the wing (open / closed).",
-              "rotation_entity": "Numeric sensor of the handle or sash position; a value above 0 means tilted.",
-              "tilt_entity": "Second contact sensor that reports open both when tilted and when opened (e.g. at the top of the sash). The opening sensor then reports open only when the wing is fully opened."
+              "tilt": "Rotation: numeric sensor of the handle or sash position, a value above 0 means tilted. Opens when tilted: second contact sensor that already reports open when the wing is tilted; the opening sensor then reports open only when the wing is fully opened."
             }
           },
           "left": {
             "name": "Left wing",
             "data": {
               "primary_entity": "Opening sensor",
-              "tilt_detection": "Tilt detection",
-              "rotation_entity": "Rotation sensor",
-              "tilt_entity": "Second opening sensor"
+              "tilt": "Tilt detection"
             },
             "data_description": {
               "primary_entity": "Contact sensor of the wing (open / closed).",
-              "rotation_entity": "Numeric sensor of the handle or sash position; a value above 0 means tilted.",
-              "tilt_entity": "Second contact sensor that reports open both when tilted and when opened (e.g. at the top of the sash). The opening sensor then reports open only when the wing is fully opened."
+              "tilt": "Rotation: numeric sensor of the handle or sash position, a value above 0 means tilted. Opens when tilted: second contact sensor that already reports open when the wing is tilted; the opening sensor then reports open only when the wing is fully opened."
             }
           },
           "center": {
             "name": "Center wing",
             "data": {
               "primary_entity": "Opening sensor",
-              "tilt_detection": "Tilt detection",
-              "rotation_entity": "Rotation sensor",
-              "tilt_entity": "Second opening sensor"
+              "tilt": "Tilt detection"
             },
             "data_description": {
               "primary_entity": "Contact sensor of the wing (open / closed).",
-              "rotation_entity": "Numeric sensor of the handle or sash position; a value above 0 means tilted.",
-              "tilt_entity": "Second contact sensor that reports open both when tilted and when opened (e.g. at the top of the sash). The opening sensor then reports open only when the wing is fully opened."
+              "tilt": "Rotation: numeric sensor of the handle or sash position, a value above 0 means tilted. Opens when tilted: second contact sensor that already reports open when the wing is tilted; the opening sensor then reports open only when the wing is fully opened."
             }
           },
           "right": {
             "name": "Right wing",
             "data": {
               "primary_entity": "Opening sensor",
-              "tilt_detection": "Tilt detection",
-              "rotation_entity": "Rotation sensor",
-              "tilt_entity": "Second opening sensor"
+              "tilt": "Tilt detection"
             },
             "data_description": {
               "primary_entity": "Contact sensor of the wing (open / closed).",
-              "rotation_entity": "Numeric sensor of the handle or sash position; a value above 0 means tilted.",
-              "tilt_entity": "Second contact sensor that reports open both when tilted and when opened (e.g. at the top of the sash). The opening sensor then reports open only when the wing is fully opened."
+              "tilt": "Rotation: numeric sensor of the handle or sash position, a value above 0 means tilted. Opens when tilted: second contact sensor that already reports open when the wing is tilted; the opening sensor then reports open only when the wing is fully opened."
             }
           }
         }
@@ -252,56 +240,44 @@
             "name": "Wing",
             "data": {
               "primary_entity": "Opening sensor",
-              "tilt_detection": "Tilt detection",
-              "rotation_entity": "Rotation sensor",
-              "tilt_entity": "Second opening sensor"
+              "tilt": "Tilt detection"
             },
             "data_description": {
               "primary_entity": "Contact sensor of the wing (open / closed).",
-              "rotation_entity": "Numeric sensor of the handle or sash position; a value above 0 means tilted.",
-              "tilt_entity": "Second contact sensor that reports open both when tilted and when opened (e.g. at the top of the sash). The opening sensor then reports open only when the wing is fully opened."
+              "tilt": "Rotation: numeric sensor of the handle or sash position, a value above 0 means tilted. Opens when tilted: second contact sensor that already reports open when the wing is tilted; the opening sensor then reports open only when the wing is fully opened."
             }
           },
           "left": {
             "name": "Left wing",
             "data": {
               "primary_entity": "Opening sensor",
-              "tilt_detection": "Tilt detection",
-              "rotation_entity": "Rotation sensor",
-              "tilt_entity": "Second opening sensor"
+              "tilt": "Tilt detection"
             },
             "data_description": {
               "primary_entity": "Contact sensor of the wing (open / closed).",
-              "rotation_entity": "Numeric sensor of the handle or sash position; a value above 0 means tilted.",
-              "tilt_entity": "Second contact sensor that reports open both when tilted and when opened (e.g. at the top of the sash). The opening sensor then reports open only when the wing is fully opened."
+              "tilt": "Rotation: numeric sensor of the handle or sash position, a value above 0 means tilted. Opens when tilted: second contact sensor that already reports open when the wing is tilted; the opening sensor then reports open only when the wing is fully opened."
             }
           },
           "center": {
             "name": "Center wing",
             "data": {
               "primary_entity": "Opening sensor",
-              "tilt_detection": "Tilt detection",
-              "rotation_entity": "Rotation sensor",
-              "tilt_entity": "Second opening sensor"
+              "tilt": "Tilt detection"
             },
             "data_description": {
               "primary_entity": "Contact sensor of the wing (open / closed).",
-              "rotation_entity": "Numeric sensor of the handle or sash position; a value above 0 means tilted.",
-              "tilt_entity": "Second contact sensor that reports open both when tilted and when opened (e.g. at the top of the sash). The opening sensor then reports open only when the wing is fully opened."
+              "tilt": "Rotation: numeric sensor of the handle or sash position, a value above 0 means tilted. Opens when tilted: second contact sensor that already reports open when the wing is tilted; the opening sensor then reports open only when the wing is fully opened."
             }
           },
           "right": {
             "name": "Right wing",
             "data": {
               "primary_entity": "Opening sensor",
-              "tilt_detection": "Tilt detection",
-              "rotation_entity": "Rotation sensor",
-              "tilt_entity": "Second opening sensor"
+              "tilt": "Tilt detection"
             },
             "data_description": {
               "primary_entity": "Contact sensor of the wing (open / closed).",
-              "rotation_entity": "Numeric sensor of the handle or sash position; a value above 0 means tilted.",
-              "tilt_entity": "Second contact sensor that reports open both when tilted and when opened (e.g. at the top of the sash). The opening sensor then reports open only when the wing is fully opened."
+              "tilt": "Rotation: numeric sensor of the handle or sash position, a value above 0 means tilted. Opens when tilted: second contact sensor that already reports open when the wing is tilted; the opening sensor then reports open only when the wing is fully opened."
             }
           }
         }

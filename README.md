@@ -121,11 +121,11 @@ Wing abbreviations by count:
 
 Everything is on one page (requires Home Assistant 2026.12 or newer):
 
-1. **Number of wings** (1, 2 or 3) — the wing sections below change immediately with the choice.
+1. **Number of wings** — slider 1–3; the wing sections below change immediately.
 2. One section per wing, headed with the wing name (*Wing*, or *Left / Center / Right wing*):
    - **Opening sensor** — the contact sensor of the wing.
-   - **Tilt detection** — *Rotation*, *Opens when tilted* or *None* (options side by side, like the number of wings).
-   - Depending on the choice, the **Rotation sensor** or the **Second opening sensor** field appears.
+   - **Tilt detection** — toggle *Rotation* / *Opens when tilted* / *None*; below it the matching
+     sensor field appears (rotation sensor or second contact sensor), nothing for *None*.
 3. Name (pre-filled from the first opening sensor).
 
 When reconfiguring, the existing wings are pre-filled; changing the number of wings keeps the left and right wing.

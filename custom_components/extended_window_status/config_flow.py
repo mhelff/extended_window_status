@@ -133,59 +133,51 @@ def _simple_wings_schema(num_wings: int, defaults: dict | None = None) -> vol.Sc
 TILT_DETECTION_ROTARY = SENSOR_TYPE_ROTARY
 TILT_DETECTION_SECOND_CONTACT = SENSOR_TYPE_DOUBLE
 TILT_DETECTION_NONE = "none"
-TILT_DETECTIONS = [TILT_DETECTION_ROTARY, TILT_DETECTION_SECOND_CONTACT, TILT_DETECTION_NONE]
 
-# Section key → wing counts in which the section is shown (left/right are shared by 2 and 3)
-_TILT_SECTIONS: dict[str, list[str]] = {
-    "w1": ["1"],
-    "left": ["2", "3"],
-    "center": ["3"],
-    "right": ["2", "3"],
+
+
+# Wing sections are keyed by position; left/right are shared by 2 and 3 wings.
+_TILT_SECTIONS: dict[str, list[int]] = {
+    "w1": [1],
+    "left": [2, 3],
+    "center": [3],
+    "right": [2, 3],
 }
-
-
-def _horizontal_select(options: list[str], translation_key: str | None = None) -> Any:
-    """Single-choice select shown as options side by side (frontend `box` mode = ha-select-box).
-
-    The backend schema of SelectSelector only knows `list` (vertical radios) and `dropdown`,
-    so the frontend-only `box` mode is set after validation; it is passed through unchanged
-    when the form is serialized and does not affect input validation.
-    """
-    config: dict[str, Any] = {"options": options}
-    if translation_key:
-        config["translation_key"] = translation_key
-    sel = selector({"select": config})
-    sel.config = {**sel.config, "mode": "box", "box_max_columns": len(options)}
-    return sel
+_CONTACT_DOMAINS = ["binary_sensor", "input_boolean"]
 
 
 def _tilt_wing_section(defaults: dict) -> section:
-    """Per-wing section: contact sensor, kind of tilt detection, matching tilt sensor."""
-    contact = {"entity": {"domain": ["binary_sensor", "input_boolean"]}}
+    """Per-wing section: opening sensor, then the tilt detection as a choose selector.
+
+    The choose selector shows one toggle per kind of tilt detection and, below it, the
+    matching sensor picker (rotation sensor / second opening sensor) or nothing for "none".
+    After validation HA only returns the value of the active choice, so the kind is
+    derived from it: "none" → no tilt detection, a contact entity → second opening sensor,
+    any other entity → rotation sensor.
+    """
     return section(probatio.Schema({
         probatio.Required(
             "primary_entity", description={"suggested_value": defaults.get("primary_entity")}
-        ): selector(contact),
+        ): selector({"entity": {"domain": _CONTACT_DOMAINS}}),
         probatio.Required(
-            "tilt_detection", default=defaults.get("tilt_detection", TILT_DETECTION_ROTARY)
-        ): _horizontal_select(TILT_DETECTIONS, "tilt_detection"),
-        data_entry_flow.Required(
-            "rotation_entity",
-            description={"suggested_value": defaults.get("rotation_entity")},
-            visible={"field": "tilt_detection", "value": TILT_DETECTION_ROTARY},
-        ): selector({"entity": {}}),
-        data_entry_flow.Required(
-            "tilt_entity",
-            description={"suggested_value": defaults.get("tilt_entity")},
-            visible={"field": "tilt_detection", "value": TILT_DETECTION_SECOND_CONTACT},
-        ): selector(contact),
+            "tilt", description={"suggested_value": defaults.get("tilt", {"active_choice": TILT_DETECTION_ROTARY})}
+        ): selector({"choose": {
+            "choices": {
+                TILT_DETECTION_ROTARY: {"selector": {"entity": {}}},
+                TILT_DETECTION_SECOND_CONTACT: {"selector": {"entity": {"domain": _CONTACT_DOMAINS}}},
+                TILT_DETECTION_NONE: {"selector": {"constant": {"value": TILT_DETECTION_NONE, "label": ""}}},
+            },
+            "translation_key": "tilt_detection",
+        }}),
     }), {"collapsed": False})
 
 
 def _tilt_schema(num_wings: int, existing_wings: list | None = None) -> probatio.Schema:
-    """Number of wings + one section per wing; only the sections for the chosen count are shown."""
+    """Number of wings (slider) + one section per wing; only the chosen count is shown."""
     fields: dict = {
-        probatio.Required("num_wings", default=str(num_wings)): _horizontal_select(["1", "2", "3"]),
+        probatio.Required("num_wings", default=num_wings): selector({
+            "number": {"min": 1, "max": 3, "step": 1, "mode": "slider"}
+        }),
     }
     for key, counts in _TILT_SECTIONS.items():
         fields[data_entry_flow.Optional(
@@ -202,32 +194,27 @@ def _tilt_section_defaults(key: str, existing_wings: list) -> dict:
         return {}
     w = existing_wings[index]
     st = w.get("sensor_type")
-    detection = st if st in (SENSOR_TYPE_ROTARY, SENSOR_TYPE_DOUBLE) else TILT_DETECTION_NONE
-    return {
-        "primary_entity": w.get("primary_entity"),
-        "tilt_detection": detection,
-        "rotation_entity": w.get("secondary_entity") if detection == TILT_DETECTION_ROTARY else None,
-        "tilt_entity": w.get("secondary_entity") if detection == TILT_DETECTION_SECOND_CONTACT else None,
-    }
+    if st in (SENSOR_TYPE_ROTARY, SENSOR_TYPE_DOUBLE) and w.get("secondary_entity"):
+        tilt = {"active_choice": st, st: w["secondary_entity"]}
+    else:
+        tilt = {"active_choice": TILT_DETECTION_NONE, TILT_DETECTION_NONE: TILT_DETECTION_NONE}
+    return {"primary_entity": w.get("primary_entity"), "tilt": tilt}
+
+
+def _tilt_wing_from_section(sec: dict) -> dict:
+    """Convert one validated wing section into a stored wing."""
+    tilt = sec["tilt"]
+    if isinstance(tilt, dict):  # unvalidated input (defensive)
+        tilt = tilt.get(tilt.get("active_choice"), TILT_DETECTION_NONE)
+    if not tilt or tilt == TILT_DETECTION_NONE:
+        return {"sensor_type": SENSOR_TYPE_SIMPLE, "primary_entity": sec["primary_entity"], "secondary_entity": None}
+    sensor_type = SENSOR_TYPE_DOUBLE if tilt.split(".", 1)[0] in _CONTACT_DOMAINS else SENSOR_TYPE_ROTARY
+    return {"sensor_type": sensor_type, "primary_entity": sec["primary_entity"], "secondary_entity": tilt}
 
 
 def _tilt_wings_from_input(user_input: dict) -> list[dict]:
     """Convert the visible wing sections into the stored wing list (order: left, center, right)."""
-    num_wings = int(user_input["num_wings"])
-    wings = []
-    for key in WING_NAMES[num_wings]:
-        sec = user_input[key]
-        detection = sec["tilt_detection"]
-        if detection == TILT_DETECTION_ROTARY:
-            wings.append({"sensor_type": SENSOR_TYPE_ROTARY, "primary_entity": sec["primary_entity"],
-                          "secondary_entity": sec["rotation_entity"]})
-        elif detection == TILT_DETECTION_SECOND_CONTACT:
-            wings.append({"sensor_type": SENSOR_TYPE_DOUBLE, "primary_entity": sec["primary_entity"],
-                          "secondary_entity": sec["tilt_entity"]})
-        else:
-            wings.append({"sensor_type": SENSOR_TYPE_SIMPLE, "primary_entity": sec["primary_entity"],
-                          "secondary_entity": None})
-    return wings
+    return [_tilt_wing_from_section(user_input[key]) for key in WING_NAMES[int(user_input["num_wings"])]]
 
 
 def _init_temp(window_type: str, num_wings: int, existing_wings: list | None = None) -> dict[str, Any]:

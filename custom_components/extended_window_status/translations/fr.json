@@ -9,7 +9,7 @@
       }
     },
     "tilt_detection": {
-      "options": {
+      "choices": {
         "rotary": "Rotation",
         "double_binary": "Ouvert si incliné",
         "none": "Aucune"
@@ -102,56 +102,44 @@
             "name": "Vantail",
             "data": {
               "primary_entity": "Capteur d'ouverture",
-              "tilt_detection": "Détection d'inclinaison",
-              "rotation_entity": "Capteur de rotation",
-              "tilt_entity": "Second capteur d'ouverture"
+              "tilt": "Détection d'inclinaison"
             },
             "data_description": {
               "primary_entity": "Capteur de contact du vantail (ouvert / fermé).",
-              "rotation_entity": "Capteur numérique de la position de la poignée ou du vantail ; une valeur supérieure à 0 signifie incliné.",
-              "tilt_entity": "Second capteur de contact qui indique ouvert en position inclinée et ouverte (p. ex. en haut du vantail). Le capteur d'ouverture n'indique alors ouvert que lorsque le vantail est entièrement ouvert."
+              "tilt": "Rotation : capteur numérique de la position de la poignée ou du vantail, une valeur supérieure à 0 signifie incliné. Ouvert si incliné : second capteur de contact qui indique déjà ouvert en position inclinée ; le capteur d'ouverture n'indique alors ouvert que lorsque le vantail est entièrement ouvert."
             }
           },
           "left": {
             "name": "Vantail gauche",
             "data": {
               "primary_entity": "Capteur d'ouverture",
-              "tilt_detection": "Détection d'inclinaison",
-              "rotation_entity": "Capteur de rotation",
-              "tilt_entity": "Second capteur d'ouverture"
+              "tilt": "Détection d'inclinaison"
             },
             "data_description": {
               "primary_entity": "Capteur de contact du vantail (ouvert / fermé).",
-              "rotation_entity": "Capteur numérique de la position de la poignée ou du vantail ; une valeur supérieure à 0 signifie incliné.",
-              "tilt_entity": "Second capteur de contact qui indique ouvert en position inclinée et ouverte (p. ex. en haut du vantail). Le capteur d'ouverture n'indique alors ouvert que lorsque le vantail est entièrement ouvert."
+              "tilt": "Rotation : capteur numérique de la position de la poignée ou du vantail, une valeur supérieure à 0 signifie incliné. Ouvert si incliné : second capteur de contact qui indique déjà ouvert en position inclinée ; le capteur d'ouverture n'indique alors ouvert que lorsque le vantail est entièrement ouvert."
             }
           },
           "center": {
             "name": "Vantail central",
             "data": {
               "primary_entity": "Capteur d'ouverture",
-              "tilt_detection": "Détection d'inclinaison",
-              "rotation_entity": "Capteur de rotation",
-              "tilt_entity": "Second capteur d'ouverture"
+              "tilt": "Détection d'inclinaison"
             },
             "data_description": {
               "primary_entity": "Capteur de contact du vantail (ouvert / fermé).",
-              "rotation_entity": "Capteur numérique de la position de la poignée ou du vantail ; une valeur supérieure à 0 signifie incliné.",
-              "tilt_entity": "Second capteur de contact qui indique ouvert en position inclinée et ouverte (p. ex. en haut du vantail). Le capteur d'ouverture n'indique alors ouvert que lorsque le vantail est entièrement ouvert."
+              "tilt": "Rotation : capteur numérique de la position de la poignée ou du vantail, une valeur supérieure à 0 signifie incliné. Ouvert si incliné : second capteur de contact qui indique déjà ouvert en position inclinée ; le capteur d'ouverture n'indique alors ouvert que lorsque le vantail est entièrement ouvert."
             }
           },
           "right": {
             "name": "Vantail droit",
             "data": {
               "primary_entity": "Capteur d'ouverture",
-              "tilt_detection": "Détection d'inclinaison",
-              "rotation_entity": "Capteur de rotation",
-              "tilt_entity": "Second capteur d'ouverture"
+              "tilt": "Détection d'inclinaison"
             },
             "data_description": {
               "primary_entity": "Capteur de contact du vantail (ouvert / fermé).",
-              "rotation_entity": "Capteur numérique de la position de la poignée ou du vantail ; une valeur supérieure à 0 signifie incliné.",
-              "tilt_entity": "Second capteur de contact qui indique ouvert en position inclinée et ouverte (p. ex. en haut du vantail). Le capteur d'ouverture n'indique alors ouvert que lorsque le vantail est entièrement ouvert."
+              "tilt": "Rotation : capteur numérique de la position de la poignée ou du vantail, une valeur supérieure à 0 signifie incliné. Ouvert si incliné : second capteur de contact qui indique déjà ouvert en position inclinée ; le capteur d'ouverture n'indique alors ouvert que lorsque le vantail est entièrement ouvert."
             }
           }
         }
@@ -252,56 +240,44 @@
             "name": "Vantail",
             "data": {
               "primary_entity": "Capteur d'ouverture",
-              "tilt_detection": "Détection d'inclinaison",
-              "rotation_entity": "Capteur de rotation",
-              "tilt_entity": "Second capteur d'ouverture"
+              "tilt": "Détection d'inclinaison"
             },
             "data_description": {
               "primary_entity": "Capteur de contact du vantail (ouvert / fermé).",
-              "rotation_entity": "Capteur numérique de la position de la poignée ou du vantail ; une valeur supérieure à 0 signifie incliné.",
-              "tilt_entity": "Second capteur de contact qui indique ouvert en position inclinée et ouverte (p. ex. en haut du vantail). Le capteur d'ouverture n'indique alors ouvert que lorsque le vantail est entièrement ouvert."
+              "tilt": "Rotation : capteur numérique de la position de la poignée ou du vantail, une valeur supérieure à 0 signifie incliné. Ouvert si incliné : second capteur de contact qui indique déjà ouvert en position inclinée ; le capteur d'ouverture n'indique alors ouvert que lorsque le vantail est entièrement ouvert."
             }
           },
           "left": {
             "name": "Vantail gauche",
             "data": {
               "primary_entity": "Capteur d'ouverture",
-              "tilt_detection": "Détection d'inclinaison",
-              "rotation_entity": "Capteur de rotation",
-              "tilt_entity": "Second capteur d'ouverture"
+              "tilt": "Détection d'inclinaison"
             },
             "data_description": {
               "primary_entity": "Capteur de contact du vantail (ouvert / fermé).",
-              "rotation_entity": "Capteur numérique de la position de la poignée ou du vantail ; une valeur supérieure à 0 signifie incliné.",
-              "tilt_entity": "Second capteur de contact qui indique ouvert en position inclinée et ouverte (p. ex. en haut du vantail). Le capteur d'ouverture n'indique alors ouvert que lorsque le vantail est entièrement ouvert."
+              "tilt": "Rotation : capteur numérique de la position de la poignée ou du vantail, une valeur supérieure à 0 signifie incliné. Ouvert si incliné : second capteur de contact qui indique déjà ouvert en position inclinée ; le capteur d'ouverture n'indique alors ouvert que lorsque le vantail est entièrement ouvert."
             }
           },
           "center": {
             "name": "Vantail central",
             "data": {
               "primary_entity": "Capteur d'ouverture",
-              "tilt_detection": "Détection d'inclinaison",
-              "rotation_entity": "Capteur de rotation",
-              "tilt_entity": "Second capteur d'ouverture"
+              "tilt": "Détection d'inclinaison"
             },
             "data_description": {
               "primary_entity": "Capteur de contact du vantail (ouvert / fermé).",
-              "rotation_entity": "Capteur numérique de la position de la poignée ou du vantail ; une valeur supérieure à 0 signifie incliné.",
-              "tilt_entity": "Second capteur de contact qui indique ouvert en position inclinée et ouverte (p. ex. en haut du vantail). Le capteur d'ouverture n'indique alors ouvert que lorsque le vantail est entièrement ouvert."
+              "tilt": "Rotation : capteur numérique de la position de la poignée ou du vantail, une valeur supérieure à 0 signifie incliné. Ouvert si incliné : second capteur de contact qui indique déjà ouvert en position inclinée ; le capteur d'ouverture n'indique alors ouvert que lorsque le vantail est entièrement ouvert."
             }
           },
           "right": {
             "name": "Vantail droit",
             "data": {
               "primary_entity": "Capteur d'ouverture",
-              "tilt_detection": "Détection d'inclinaison",
-              "rotation_entity": "Capteur de rotation",
-              "tilt_entity": "Second capteur d'ouverture"
+              "tilt": "Détection d'inclinaison"
             },
             "data_description": {
               "primary_entity": "Capteur de contact du vantail (ouvert / fermé).",
-              "rotation_entity": "Capteur numérique de la position de la poignée ou du vantail ; une valeur supérieure à 0 signifie incliné.",
-              "tilt_entity": "Second capteur de contact qui indique ouvert en position inclinée et ouverte (p. ex. en haut du vantail). Le capteur d'ouverture n'indique alors ouvert que lorsque le vantail est entièrement ouvert."
+              "tilt": "Rotation : capteur numérique de la position de la poignée ou du vantail, une valeur supérieure à 0 signifie incliné. Ouvert si incliné : second capteur de contact qui indique déjà ouvert en position inclinée ; le capteur d'ouverture n'indique alors ouvert que lorsque le vantail est entièrement ouvert."
             }
           }
         }
