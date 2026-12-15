@@ -12,7 +12,7 @@
       "options": {
         "rotary": "Rotation",
         "double_binary": "Öffnen bei Kipp",
-        "none": "Keine Kipp-Erkennung"
+        "none": "Keine"
       }
     }
   },
