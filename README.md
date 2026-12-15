@@ -113,7 +113,7 @@ Wing abbreviations by count:
 | **Two binary sensors (upper + lower)** | 2 binary sensors | Both `off` → closed; both `on` → open; upper `off`, lower `on` → tilted. |
 
 > *Tilt windows*: per wing choose the tilt detection — **Rotation**, **Opens when tilted** or **None**.  
-> *Skylights* use **Binary sensor + rotation** with the **open angle**: closed is always 0°, the opening percentage is rotation ÷ open angle (≤ 50 % half open, > 50 % open). The open angle must not be 0°; a closed angle stored by older versions is ignored.  
+> *Skylights* use **Binary sensor + rotation** with the **open angle** (the position sensor is filled in automatically when the contact sensor's device has a sensor in degrees — same frontend helper as for tilt windows): closed is always 0°, the opening percentage is rotation ÷ open angle (≤ 50 % half open, > 50 % open). The open angle must not be 0°; a closed angle stored by older versions is ignored.  
 > *Sliding doors* use **Simple binary sensor** — one per panel. A window without tilt is set up as *Window (tilt / multi-wing)* with tilt detection *None*.
 > Existing entries of the former type `simple` keep working; editing them opens the tilt/multi-wing page.
 
