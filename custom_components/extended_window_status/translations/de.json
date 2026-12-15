@@ -10,8 +10,8 @@
     },
     "tilt_detection": {
       "options": {
-        "rotary": "Rotationssensor",
-        "double_binary": "Weiterer Öffnungssensor",
+        "rotary": "Rotation",
+        "double_binary": "Öffnen bei Kipp",
         "none": "Keine Kipp-Erkennung"
       }
     }

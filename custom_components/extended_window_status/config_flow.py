@@ -144,6 +144,21 @@ _TILT_SECTIONS: dict[str, list[str]] = {
 }
 
 
+def _horizontal_select(options: list[str], translation_key: str | None = None) -> Any:
+    """Single-choice select shown as options side by side (frontend `box` mode = ha-select-box).
+
+    The backend schema of SelectSelector only knows `list` (vertical radios) and `dropdown`,
+    so the frontend-only `box` mode is set after validation; it is passed through unchanged
+    when the form is serialized and does not affect input validation.
+    """
+    config: dict[str, Any] = {"options": options}
+    if translation_key:
+        config["translation_key"] = translation_key
+    sel = selector({"select": config})
+    sel.config = {**sel.config, "mode": "box", "box_max_columns": len(options)}
+    return sel
+
+
 def _tilt_wing_section(defaults: dict) -> section:
     """Per-wing section: contact sensor, kind of tilt detection, matching tilt sensor."""
     contact = {"entity": {"domain": ["binary_sensor", "input_boolean"]}}
@@ -153,9 +168,7 @@ def _tilt_wing_section(defaults: dict) -> section:
         ): selector(contact),
         probatio.Required(
             "tilt_detection", default=defaults.get("tilt_detection", TILT_DETECTION_ROTARY)
-        ): selector({
-            "select": {"options": TILT_DETECTIONS, "mode": "list", "translation_key": "tilt_detection"}
-        }),
+        ): _horizontal_select(TILT_DETECTIONS, "tilt_detection"),
         data_entry_flow.Required(
             "rotation_entity",
             description={"suggested_value": defaults.get("rotation_entity")},
@@ -172,9 +185,7 @@ def _tilt_wing_section(defaults: dict) -> section:
 def _tilt_schema(num_wings: int, existing_wings: list | None = None) -> probatio.Schema:
     """Number of wings + one section per wing; only the sections for the chosen count are shown."""
     fields: dict = {
-        probatio.Required("num_wings", default=str(num_wings)): selector({
-            "select": {"options": ["1", "2", "3"], "mode": "list"}
-        }),
+        probatio.Required("num_wings", default=str(num_wings)): _horizontal_select(["1", "2", "3"]),
     }
     for key, counts in _TILT_SECTIONS.items():
         fields[data_entry_flow.Optional(
