@@ -181,6 +181,40 @@ def _init_temp(window_type: str, num_wings: int, existing_wings: list | None = N
     }
 
 
+def _check_sensors_in_use(
+    hass: Any, fields: dict[str, str], exclude_entry_id: str | None = None
+) -> tuple[dict[str, str], dict[str, str]]:
+    """Errors for opening sensors that another entry already uses as opening sensor.
+
+    ``fields`` maps the form field (or wing section) to the chosen opening sensor.
+    Returns (errors, description_placeholders); the error is shown at that field and
+    names the entry that uses the sensor.
+    """
+    in_use: dict[str, str] = {}
+    for entry in hass.config_entries.async_entries(DOMAIN):
+        if entry.entry_id == exclude_entry_id:
+            continue
+        data = {**entry.data, **entry.options}
+        for wing in data.get("wings", []):
+            in_use.setdefault(wing["primary_entity"], entry.title)
+    errors: dict[str, str] = {}
+    titles: list[str] = []
+    for field, entity_id in fields.items():
+        if entity_id in in_use:
+            errors[field] = "sensor_in_use"
+            if in_use[entity_id] not in titles:
+                titles.append(in_use[entity_id])
+    return errors, {"entry": ", ".join(titles)}
+
+
+def _tilt_primaries(user_input: dict) -> dict[str, str]:
+    """Opening sensor per visible wing section."""
+    return {
+        key: user_input[key]["primary_entity"]
+        for key in WING_NAMES[int(user_input["num_wings"])]
+    }
+
+
 def _entity_suggested_name(hass: Any, entity_id: str) -> str:
     state = hass.states.get(entity_id)
     if state:
@@ -215,34 +249,57 @@ class ExtendedWindowStatusConfigFlow(ConfigFlow, domain=DOMAIN):
 
     async def async_step_skylight(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
         errors: dict[str, str] = {}
-        if user_input is not None and not int(user_input["angle_open"]):
-            errors["angle_open"] = "angle_open_zero"
-        elif user_input is not None:
-            self._temp_data["wings"] = [{
-                "sensor_type": SENSOR_TYPE_ROTARY,
-                "primary_entity": user_input["primary_entity"],
-                "secondary_entity": user_input["secondary_entity"],
-                "angle_open": int(user_input["angle_open"]),
-            }]
-            return await self.async_step_name()
-        return self.async_show_form(step_id="skylight", data_schema=_skylight_schema(), errors=errors)
+        placeholders: dict[str, str] = {}
+        if user_input is not None:
+            errors, placeholders = _check_sensors_in_use(
+                self.hass, {"primary_entity": user_input["primary_entity"]}
+            )
+            if not int(user_input["angle_open"]):
+                errors["angle_open"] = "angle_open_zero"
+            if not errors:
+                self._temp_data["wings"] = [{
+                    "sensor_type": SENSOR_TYPE_ROTARY,
+                    "primary_entity": user_input["primary_entity"],
+                    "secondary_entity": user_input["secondary_entity"],
+                    "angle_open": int(user_input["angle_open"]),
+                }]
+                return await self.async_step_name()
+        return self.async_show_form(
+            step_id="skylight", data_schema=_skylight_schema(user_input),
+            errors=errors, description_placeholders=placeholders,
+        )
 
     async def async_step_sliding(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
         errors: dict[str, str] = {}
+        placeholders: dict[str, str] = {}
         if user_input is not None:
             left, right = user_input["left_entity"], user_input["right_entity"]
-            self._temp_data["wings"] = [
-                {"sensor_type": SENSOR_TYPE_SIMPLE, "primary_entity": left,  "secondary_entity": None},
-                {"sensor_type": SENSOR_TYPE_SIMPLE, "primary_entity": right, "secondary_entity": None},
-            ]
-            return await self.async_step_name()
-        return self.async_show_form(step_id="sliding", data_schema=_sliding_schema(), errors=errors)
+            errors, placeholders = _check_sensors_in_use(
+                self.hass, {"left_entity": left, "right_entity": right}
+            )
+            if not errors:
+                self._temp_data["wings"] = [
+                    {"sensor_type": SENSOR_TYPE_SIMPLE, "primary_entity": left,  "secondary_entity": None},
+                    {"sensor_type": SENSOR_TYPE_SIMPLE, "primary_entity": right, "secondary_entity": None},
+                ]
+                return await self.async_step_name()
+        return self.async_show_form(
+            step_id="sliding", data_schema=_sliding_schema(user_input),
+            errors=errors, description_placeholders=placeholders,
+        )
 
     async def async_step_tilt(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
         """Tilt window: number of wings and the sensors of every wing on one page."""
         if user_input is not None:
-            self._temp_data["wings"] = _tilt_wings_from_input(user_input)
-            self._temp_data["num_wings"] = len(self._temp_data["wings"])
+            wings = _tilt_wings_from_input(user_input)
+            errors, placeholders = _check_sensors_in_use(self.hass, _tilt_primaries(user_input))
+            if errors:
+                return self.async_show_form(
+                    step_id="tilt", data_schema=_tilt_schema(len(wings), wings),
+                    errors=errors, description_placeholders=placeholders,
+                )
+            self._temp_data["wings"] = wings
+            self._temp_data["num_wings"] = len(wings)
             return await self.async_step_name()
         return self.async_show_form(step_id="tilt", data_schema=_tilt_schema(1))
 
@@ -253,11 +310,6 @@ class ExtendedWindowStatusConfigFlow(ConfigFlow, domain=DOMAIN):
             if not name:
                 errors[CONF_NAME] = "name_empty"
             else:
-                new_primaries = {w["primary_entity"] for w in self._temp_data["wings"]}
-                for existing in self._async_current_entries():
-                    existing_data = {**existing.data, **existing.options}
-                    if new_primaries & {w["primary_entity"] for w in existing_data.get("wings", [])}:
-                        return self.async_abort(reason="already_configured")
                 return self.async_create_entry(
                     title=name,
                     data={CONF_NAME: name, "window_type": self._temp_data["window_type"], "wings": self._temp_data["wings"]},
@@ -301,46 +353,75 @@ class ExtendedWindowStatusOptionsFlow(OptionsFlow):
 
     async def async_step_skylight(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
         errors: dict[str, str] = {}
+        placeholders: dict[str, str] = {}
         existing = self._temp_data.get("existing_wings", [])
-        if user_input is not None and not int(user_input["angle_open"]):
-            errors["angle_open"] = "angle_open_zero"
-        elif user_input is not None:
-            self._temp_data["wings"] = [{
-                "sensor_type": SENSOR_TYPE_ROTARY,
-                "primary_entity": user_input["primary_entity"],
-                "secondary_entity": user_input["secondary_entity"],
-                "angle_open": int(user_input["angle_open"]),
-            }]
-            return await self.async_step_name()
-        defaults = {}
-        if existing:
+        if user_input is not None:
+            errors, placeholders = _check_sensors_in_use(
+                self.hass, {"primary_entity": user_input["primary_entity"]}, self.config_entry.entry_id
+            )
+            if not int(user_input["angle_open"]):
+                errors["angle_open"] = "angle_open_zero"
+            if not errors:
+                self._temp_data["wings"] = [{
+                    "sensor_type": SENSOR_TYPE_ROTARY,
+                    "primary_entity": user_input["primary_entity"],
+                    "secondary_entity": user_input["secondary_entity"],
+                    "angle_open": int(user_input["angle_open"]),
+                }]
+                return await self.async_step_name()
+        defaults: dict[str, Any] = {}
+        if user_input is not None:
+            defaults = user_input
+        elif existing:
             defaults["primary_entity"]   = existing[0].get("primary_entity")
             defaults["secondary_entity"] = existing[0].get("secondary_entity")
             defaults["angle_open"]       = existing[0].get("angle_open", 200)
-        return self.async_show_form(step_id="skylight", data_schema=_skylight_schema(defaults), errors=errors)
+        return self.async_show_form(
+            step_id="skylight", data_schema=_skylight_schema(defaults),
+            errors=errors, description_placeholders=placeholders,
+        )
 
     async def async_step_sliding(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
         errors: dict[str, str] = {}
+        placeholders: dict[str, str] = {}
         existing = self._temp_data.get("existing_wings", [])
         if user_input is not None:
             left, right = user_input["left_entity"], user_input["right_entity"]
-            self._temp_data["wings"] = [
-                {"sensor_type": SENSOR_TYPE_SIMPLE, "primary_entity": left,  "secondary_entity": None},
-                {"sensor_type": SENSOR_TYPE_SIMPLE, "primary_entity": right, "secondary_entity": None},
-            ]
-            return await self.async_step_name()
-        defaults = {}
-        if len(existing) >= 2:
+            errors, placeholders = _check_sensors_in_use(
+                self.hass, {"left_entity": left, "right_entity": right}, self.config_entry.entry_id
+            )
+            if not errors:
+                self._temp_data["wings"] = [
+                    {"sensor_type": SENSOR_TYPE_SIMPLE, "primary_entity": left,  "secondary_entity": None},
+                    {"sensor_type": SENSOR_TYPE_SIMPLE, "primary_entity": right, "secondary_entity": None},
+                ]
+                return await self.async_step_name()
+        defaults: dict[str, Any] = {}
+        if user_input is not None:
+            defaults = user_input
+        elif len(existing) >= 2:
             defaults["left_entity"]  = existing[0]["primary_entity"]
             defaults["right_entity"] = existing[1]["primary_entity"]
-        return self.async_show_form(step_id="sliding", data_schema=_sliding_schema(defaults), errors=errors)
+        return self.async_show_form(
+            step_id="sliding", data_schema=_sliding_schema(defaults),
+            errors=errors, description_placeholders=placeholders,
+        )
 
     async def async_step_tilt(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
         """Tilt window: number of wings and the sensors of every wing on one page."""
         existing = self._temp_data.get("existing_wings", [])
         if user_input is not None:
-            self._temp_data["wings"] = _tilt_wings_from_input(user_input)
-            self._temp_data["num_wings"] = len(self._temp_data["wings"])
+            wings = _tilt_wings_from_input(user_input)
+            errors, placeholders = _check_sensors_in_use(
+                self.hass, _tilt_primaries(user_input), self.config_entry.entry_id
+            )
+            if errors:
+                return self.async_show_form(
+                    step_id="tilt", data_schema=_tilt_schema(len(wings), wings),
+                    errors=errors, description_placeholders=placeholders,
+                )
+            self._temp_data["wings"] = wings
+            self._temp_data["num_wings"] = len(wings)
             return await self.async_step_name()
         num_wings = len(existing) if 1 <= len(existing) <= 3 else 1
         return self.async_show_form(step_id="tilt", data_schema=_tilt_schema(num_wings, existing))

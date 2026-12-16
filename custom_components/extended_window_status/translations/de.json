@@ -63,7 +63,7 @@
             },
             "data_description": {
               "primary_entity": "Kontaktsensor des Flügels (offen / geschlossen).",
-              "tilt": "Rotation: numerischer Sensor der Griff- oder Flügelstellung, ein Wert über 0 bedeutet gekippt. Öffnen bei Kipp: zweiter Kontaktsensor, der schon beim Kippen offen meldet; der Öffnungssensor meldet dann nur offen, wenn der Flügel ganz geöffnet ist."
+              "tilt": "Rotation: numerischer Sensor der Griff- oder Flügelstellung, ab +1° bzw. −1° gilt der Flügel als gekippt. Öffnen bei Kipp: zweiter Kontaktsensor, der schon beim Kippen offen meldet; der Öffnungssensor meldet dann nur offen, wenn der Flügel ganz geöffnet ist."
             }
           },
           "left": {
@@ -74,7 +74,7 @@
             },
             "data_description": {
               "primary_entity": "Kontaktsensor des Flügels (offen / geschlossen).",
-              "tilt": "Rotation: numerischer Sensor der Griff- oder Flügelstellung, ein Wert über 0 bedeutet gekippt. Öffnen bei Kipp: zweiter Kontaktsensor, der schon beim Kippen offen meldet; der Öffnungssensor meldet dann nur offen, wenn der Flügel ganz geöffnet ist."
+              "tilt": "Rotation: numerischer Sensor der Griff- oder Flügelstellung, ab +1° bzw. −1° gilt der Flügel als gekippt. Öffnen bei Kipp: zweiter Kontaktsensor, der schon beim Kippen offen meldet; der Öffnungssensor meldet dann nur offen, wenn der Flügel ganz geöffnet ist."
             }
           },
           "center": {
@@ -85,7 +85,7 @@
             },
             "data_description": {
               "primary_entity": "Kontaktsensor des Flügels (offen / geschlossen).",
-              "tilt": "Rotation: numerischer Sensor der Griff- oder Flügelstellung, ein Wert über 0 bedeutet gekippt. Öffnen bei Kipp: zweiter Kontaktsensor, der schon beim Kippen offen meldet; der Öffnungssensor meldet dann nur offen, wenn der Flügel ganz geöffnet ist."
+              "tilt": "Rotation: numerischer Sensor der Griff- oder Flügelstellung, ab +1° bzw. −1° gilt der Flügel als gekippt. Öffnen bei Kipp: zweiter Kontaktsensor, der schon beim Kippen offen meldet; der Öffnungssensor meldet dann nur offen, wenn der Flügel ganz geöffnet ist."
             }
           },
           "right": {
@@ -96,7 +96,7 @@
             },
             "data_description": {
               "primary_entity": "Kontaktsensor des Flügels (offen / geschlossen).",
-              "tilt": "Rotation: numerischer Sensor der Griff- oder Flügelstellung, ein Wert über 0 bedeutet gekippt. Öffnen bei Kipp: zweiter Kontaktsensor, der schon beim Kippen offen meldet; der Öffnungssensor meldet dann nur offen, wenn der Flügel ganz geöffnet ist."
+              "tilt": "Rotation: numerischer Sensor der Griff- oder Flügelstellung, ab +1° bzw. −1° gilt der Flügel als gekippt. Öffnen bei Kipp: zweiter Kontaktsensor, der schon beim Kippen offen meldet; der Öffnungssensor meldet dann nur offen, wenn der Flügel ganz geöffnet ist."
             }
           }
         }
@@ -105,10 +105,8 @@
     "error": {
       "name_empty": "Name darf nicht leer sein.",
       "unknown": "Unerwarteter Fehler. Bitte die Logs prüfen.",
-      "angle_open_zero": "Der Öffnungswinkel darf nicht 0° sein (0° ist geschlossen)."
-    },
-    "abort": {
-      "already_configured": "Dieses Fenster ist bereits konfiguriert."
+      "angle_open_zero": "Der Öffnungswinkel darf nicht 0° sein (0° ist geschlossen).",
+      "sensor_in_use": "Dieser Sensor wird bereits als Öffnungssensor in „{entry}“ verwendet."
     }
   },
   "options": {
@@ -152,7 +150,7 @@
             },
             "data_description": {
               "primary_entity": "Kontaktsensor des Flügels (offen / geschlossen).",
-              "tilt": "Rotation: numerischer Sensor der Griff- oder Flügelstellung, ein Wert über 0 bedeutet gekippt. Öffnen bei Kipp: zweiter Kontaktsensor, der schon beim Kippen offen meldet; der Öffnungssensor meldet dann nur offen, wenn der Flügel ganz geöffnet ist."
+              "tilt": "Rotation: numerischer Sensor der Griff- oder Flügelstellung, ab +1° bzw. −1° gilt der Flügel als gekippt. Öffnen bei Kipp: zweiter Kontaktsensor, der schon beim Kippen offen meldet; der Öffnungssensor meldet dann nur offen, wenn der Flügel ganz geöffnet ist."
             }
           },
           "left": {
@@ -163,7 +161,7 @@
             },
             "data_description": {
               "primary_entity": "Kontaktsensor des Flügels (offen / geschlossen).",
-              "tilt": "Rotation: numerischer Sensor der Griff- oder Flügelstellung, ein Wert über 0 bedeutet gekippt. Öffnen bei Kipp: zweiter Kontaktsensor, der schon beim Kippen offen meldet; der Öffnungssensor meldet dann nur offen, wenn der Flügel ganz geöffnet ist."
+              "tilt": "Rotation: numerischer Sensor der Griff- oder Flügelstellung, ab +1° bzw. −1° gilt der Flügel als gekippt. Öffnen bei Kipp: zweiter Kontaktsensor, der schon beim Kippen offen meldet; der Öffnungssensor meldet dann nur offen, wenn der Flügel ganz geöffnet ist."
             }
           },
           "center": {
@@ -174,7 +172,7 @@
             },
             "data_description": {
               "primary_entity": "Kontaktsensor des Flügels (offen / geschlossen).",
-              "tilt": "Rotation: numerischer Sensor der Griff- oder Flügelstellung, ein Wert über 0 bedeutet gekippt. Öffnen bei Kipp: zweiter Kontaktsensor, der schon beim Kippen offen meldet; der Öffnungssensor meldet dann nur offen, wenn der Flügel ganz geöffnet ist."
+              "tilt": "Rotation: numerischer Sensor der Griff- oder Flügelstellung, ab +1° bzw. −1° gilt der Flügel als gekippt. Öffnen bei Kipp: zweiter Kontaktsensor, der schon beim Kippen offen meldet; der Öffnungssensor meldet dann nur offen, wenn der Flügel ganz geöffnet ist."
             }
           },
           "right": {
@@ -185,7 +183,7 @@
             },
             "data_description": {
               "primary_entity": "Kontaktsensor des Flügels (offen / geschlossen).",
-              "tilt": "Rotation: numerischer Sensor der Griff- oder Flügelstellung, ein Wert über 0 bedeutet gekippt. Öffnen bei Kipp: zweiter Kontaktsensor, der schon beim Kippen offen meldet; der Öffnungssensor meldet dann nur offen, wenn der Flügel ganz geöffnet ist."
+              "tilt": "Rotation: numerischer Sensor der Griff- oder Flügelstellung, ab +1° bzw. −1° gilt der Flügel als gekippt. Öffnen bei Kipp: zweiter Kontaktsensor, der schon beim Kippen offen meldet; der Öffnungssensor meldet dann nur offen, wenn der Flügel ganz geöffnet ist."
             }
           }
         }
@@ -194,7 +192,8 @@
     "error": {
       "name_empty": "Name darf nicht leer sein.",
       "unknown": "Unerwarteter Fehler. Bitte die Logs prüfen.",
-      "angle_open_zero": "Der Öffnungswinkel darf nicht 0° sein (0° ist geschlossen)."
+      "angle_open_zero": "Der Öffnungswinkel darf nicht 0° sein (0° ist geschlossen).",
+      "sensor_in_use": "Dieser Sensor wird bereits als Öffnungssensor in „{entry}“ verwendet."
     }
   },
   "entity": {
